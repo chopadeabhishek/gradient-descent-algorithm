@@ -1,0 +1,3185 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<script>
+try{var t=localStorage.getItem('ml-theme');if(t==='dark'||(!t&&window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.setAttribute('data-theme','dark');}catch(e){}
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMDU5NjY5Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDg5MWIyIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0idXJsKCNnKSIvPjxwYXRoIGQ9Ik01IDEwIFExNiAzMCAyNyAxMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDFmYWU1IiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMTYiIGN5PSIyMCIgcj0iMyIgZmlsbD0iI2ZiYmYyNCIvPjwvc3ZnPg==">
+<link rel="apple-touch-icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjMDU5NjY5Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDg5MWIyIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0idXJsKCNnKSIvPjxwYXRoIGQ9Ik01IDEwIFExNiAzMCAyNyAxMCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDFmYWU1IiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMTYiIGN5PSIyMCIgcj0iMyIgZmlsbD0iI2ZiYmYyNCIvPjwvc3ZnPg==">
+<title>Gradient Descent — Maths for ML</title>
+<meta name="description" content="An interactive deep dive into Gradient Descent — the math, the flavors (batch, stochastic, mini-batch), tuning, and a live contour-map lab.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous" media="print" onload="this.media='all'">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"></script>
+<style>
+:root{
+  --font-sans:'Inter',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --maxw:1120px;
+  --r-sm:10px; --r-md:16px; --r-lg:22px; --r-xl:30px;
+  --bg:#f2f8f6; --surface:rgba(255,255,255,.82); --surface-2:rgba(255,255,255,.94); --solid:#fff;
+  --border:rgba(6,42,38,.09); --border-strong:rgba(6,42,38,.16);
+  --text:#06201c; --text-muted:#46605c; --text-faint:#68817d;
+  --track:rgba(6,42,38,.08); --nav-bg:rgba(255,255,255,.74);
+  --grid-line:rgba(6,42,38,.045); --glass-hi:rgba(255,255,255,.62);
+  --brand:#059669; --brand-2:#0891b2; --brand-soft:rgba(16,185,129,.12);
+  --grad-a:#10b981; --grad-b:#06b6d4; --on-grad:#ffffff;
+  --accent:#f59e0b; --accent-soft:rgba(245,158,11,.15);
+  --pos:#10b981; --neg:#f43f5e;
+  --pos-soft:rgba(16,185,129,.13); --neg-soft:rgba(244,63,94,.12);
+  --shadow-sm:0 1px 2px rgba(6,42,38,.05),0 2px 8px rgba(6,42,38,.04);
+  --shadow:0 2px 4px rgba(6,42,38,.04),0 12px 32px rgba(6,42,38,.08);
+  --shadow-lg:0 4px 8px rgba(6,42,38,.04),0 28px 70px rgba(6,42,38,.15);
+  --blob-1:#a7f3d0; --blob-2:#a5f3fc; --blob-3:#fde68a;
+  --code-bg:rgba(6,42,38,.05);
+}
+[data-theme="dark"]{
+  --bg:#04100f; --surface:rgba(9,32,30,.76); --surface-2:rgba(15,45,42,.76); --solid:#0b2422;
+  --border:rgba(148,200,190,.14); --border-strong:rgba(148,200,190,.26);
+  --text:#ecfdf8; --text-muted:#98b8b2; --text-faint:#74948e;
+  --track:rgba(148,200,190,.15); --nav-bg:rgba(5,20,19,.68);
+  --grid-line:rgba(148,200,190,.06); --glass-hi:rgba(255,255,255,.06);
+  --brand:#34d399; --brand-2:#22d3ee; --brand-soft:rgba(52,211,153,.15);
+  --grad-a:#10b981; --grad-b:#06b6d4; --on-grad:#031715;
+  --accent:#fbbf24; --accent-soft:rgba(251,191,36,.14);
+  --pos:#34d399; --neg:#fb7185;
+  --pos-soft:rgba(52,211,153,.14); --neg-soft:rgba(251,113,133,.14);
+  --shadow-sm:0 1px 2px rgba(0,0,0,.4),0 2px 8px rgba(0,0,0,.25);
+  --shadow:0 2px 4px rgba(0,0,0,.4),0 12px 32px rgba(0,0,0,.35);
+  --shadow-lg:0 4px 8px rgba(0,0,0,.4),0 28px 70px rgba(0,0,0,.5);
+  --blob-1:#065f46; --blob-2:#155e75; --blob-3:#78350f;
+  --code-bg:rgba(148,200,190,.10);
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;transition:background-color .45s ease,color .45s ease}
+::selection{background:var(--brand);color:#fff}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+canvas{display:block}
+.katex{font-size:1.06em}
+.katex-display{margin:.4em 0}
+
+/* ---------- ambient background ---------- */
+.bg-mesh{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+.blob{position:absolute;border-radius:50%;opacity:.55;animation:drift 22s ease-in-out infinite alternate;will-change:transform}
+[data-theme="dark"] .blob{opacity:.38}
+.blob-1{width:840px;height:840px;top:-330px;left:-250px;background:radial-gradient(circle at 50% 50%,var(--blob-1) 0%,rgba(0,0,0,0) 68%)}
+.blob-2{width:720px;height:720px;top:-260px;right:-240px;background:radial-gradient(circle at 50% 50%,var(--blob-2) 0%,rgba(0,0,0,0) 68%);animation-duration:27s;animation-delay:-6s}
+.blob-3{width:680px;height:680px;top:44%;left:28%;background:radial-gradient(circle at 50% 50%,var(--blob-3) 0%,rgba(0,0,0,0) 68%);animation-duration:31s;animation-delay:-12s;opacity:.3}
+@keyframes drift{
+  0%{transform:translate3d(0,0,0) scale(1)}
+  50%{transform:translate3d(40px,-30px,0) scale(1.08)}
+  100%{transform:translate3d(-30px,40px,0) scale(.96)}
+}
+.bg-grid{position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(var(--grid-line) 1px,transparent 1px),linear-gradient(90deg,var(--grid-line) 1px,transparent 1px);
+  background-size:64px 64px;
+  -webkit-mask-image:radial-gradient(ellipse 85% 55% at 50% 0%,#000 20%,transparent 78%);
+  mask-image:radial-gradient(ellipse 85% 55% at 50% 0%,#000 20%,transparent 78%)}
+
+/* ---------- header ---------- */
+.site-header{position:sticky;top:0;z-index:60;padding:12px 16px 0;pointer-events:none}
+.nav{pointer-events:auto;max-width:var(--maxw);width:100%;margin:0 auto;display:flex;align-items:center;gap:16px;
+  padding:9px 12px 9px 16px;border-radius:999px;background:var(--nav-bg);border:1px solid var(--border);
+  box-shadow:var(--shadow-sm)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:.98rem;white-space:nowrap}
+.brand-orb{width:26px;height:26px;border-radius:9px;background:linear-gradient(135deg,var(--grad-a),var(--grad-b));position:relative;box-shadow:0 4px 14px rgba(16,185,129,.35);flex:none}
+.brand-orb::after{content:"";position:absolute;inset:7px;border-radius:50%;border:2px solid rgba(255,255,255,.9);border-right-color:transparent;transform:rotate(-35deg)}
+.brand-tag{font-size:.62rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--brand);background:var(--brand-soft);padding:3px 8px;border-radius:999px;margin-left:2px}
+.nav-links{display:flex;gap:2px;margin-left:auto}
+.nav-links a{font-size:.85rem;font-weight:600;color:var(--text-muted);padding:8px 11px;border-radius:999px;transition:color .2s,background .2s;white-space:nowrap}
+.nav-links a:hover{color:var(--text);background:var(--track)}
+.nav-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+.nav-links + .nav-actions{margin-left:0}
+.theme-toggle{position:relative;width:60px;height:32px;border-radius:999px;background:var(--track);border:1px solid var(--border);cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:0 8px;flex:none;transition:border-color .3s}
+.theme-toggle:hover{border-color:var(--border-strong)}
+.theme-toggle svg{width:14px;height:14px;position:relative;z-index:2;color:var(--text-faint);transition:color .3s}
+.theme-toggle .i-sun{color:#fff}
+[data-theme="dark"] .theme-toggle .i-sun{color:var(--text-faint)}
+[data-theme="dark"] .theme-toggle .i-moon{color:#04100f}
+.theme-knob{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:linear-gradient(135deg,var(--grad-a),var(--grad-b));box-shadow:0 2px 8px rgba(16,185,129,.4);transition:transform .38s cubic-bezier(.34,1.4,.64,1);z-index:1}
+[data-theme="dark"] .theme-knob{transform:translateX(28px)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;font-size:.92rem;padding:11px 20px;border-radius:999px;border:1px solid transparent;cursor:pointer;transition:transform .2s cubic-bezier(.16,1,.3,1),box-shadow .2s,background .2s,filter .2s;white-space:nowrap;color:var(--text);background:transparent}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:linear-gradient(120deg,var(--grad-a),var(--grad-b));color:var(--on-grad);box-shadow:0 8px 24px rgba(16,185,129,.32),inset 0 1px 0 rgba(255,255,255,.25)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(16,185,129,.42)}
+.btn-ghost{background:var(--surface-2);border-color:var(--border);color:var(--text)}
+.btn-ghost:hover{border-color:var(--border-strong);transform:translateY(-2px)}
+.btn-sm{padding:8px 14px;font-size:.84rem}
+.btn:focus-visible,.theme-toggle:focus-visible,.seg-btn:focus-visible,.flavor-btn:focus-visible,.switch:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+
+/* ---------- hero ---------- */
+.hero{max-width:var(--maxw);margin:0 auto;padding:74px 24px 40px;display:grid;grid-template-columns:1.06fr .94fr;gap:52px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:9px;padding:7px 14px;border-radius:999px;background:var(--brand-soft);border:1px solid var(--border);color:var(--brand);font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-bottom:24px}
+.eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 4px var(--brand-soft);animation:pulseDot 2s infinite}
+@keyframes pulseDot{0%,100%{box-shadow:0 0 0 3px var(--brand-soft)}50%{box-shadow:0 0 0 7px transparent}}
+.hero h1{font-size:clamp(2.45rem,5vw,4.1rem);line-height:1.03;letter-spacing:-.045em;font-weight:800;text-wrap:balance}
+.grad-text{background:linear-gradient(105deg,var(--brand) 0%,var(--brand-2) 46%,var(--accent) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{font-size:clamp(1.02rem,1.5vw,1.18rem);color:var(--text-muted);max-width:560px;margin:24px 0 32px}
+.hero .cta-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.hero .chips{display:flex;gap:18px;flex-wrap:wrap;margin-top:34px;font-size:.8rem;font-weight:600;color:var(--text-faint)}
+.hero .chips span{display:inline-flex;align-items:center;gap:7px}
+.hero .chips svg{width:14px;height:14px;color:var(--brand)}
+.hero-visual{position:relative}
+.hero-card{position:relative;border-radius:26px;padding:10px;background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-lg);transform:rotate(1.2deg);transition:transform .7s cubic-bezier(.16,1,.3,1)}
+.hero-card:hover{transform:rotate(0deg) translateY(-4px)}
+.hero-card canvas{width:100%;aspect-ratio:1.08;border-radius:18px;background:#08122e;cursor:default}
+.canvas-badge{position:absolute;top:24px;left:24px;display:inline-flex;align-items:center;gap:7px;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#e2e8f0;background:rgba(7,11,22,.66);border:1px solid rgba(255,255,255,.16);padding:5px 10px;border-radius:999px;}
+.canvas-badge i{width:6px;height:6px;border-radius:50%;background:#34d399;box-shadow:0 0 0 3px rgba(52,211,153,.2);animation:pulseDot 1.8s infinite}
+.hero-float{position:absolute;right:-14px;bottom:-20px;background:var(--surface-2);border:1px solid var(--border);border-radius:16px;padding:10px 14px;box-shadow:var(--shadow);display:flex;align-items:center;gap:10px;font-size:.78rem;font-weight:600;transform:rotate(-2deg)}
+.hero-float .k{font-family:var(--font-mono);color:var(--brand);font-weight:600}
+.hero-float .arrow{color:var(--accent)}
+
+/* ---------- sections ---------- */
+.section{max-width:var(--maxw);margin:0 auto;padding:96px 24px;scroll-margin-top:92px}
+.section-head{max-width:740px;margin-bottom:46px}
+.kicker{display:flex;align-items:center;gap:11px;color:var(--brand);font-size:.72rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;margin-bottom:16px}
+.kicker::before{content:"";width:26px;height:1.5px;background:linear-gradient(90deg,var(--brand),var(--brand-2));border-radius:2px}
+.section-head h2{font-size:clamp(1.9rem,3.7vw,2.85rem);line-height:1.08;letter-spacing:-.035em;font-weight:800;text-wrap:balance}
+.section-head p{color:var(--text-muted);font-size:1.05rem;margin-top:16px;max-width:680px}
+
+/* ---------- glass + cards ---------- */
+.glass{position:relative;background:var(--surface);border:1px solid var(--border);border-radius:var(--r-lg);box-shadow:var(--shadow)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,var(--glass-hi),transparent 42%);opacity:.55;pointer-events:none}
+.card{position:relative;padding:28px;border-radius:var(--r-lg);background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);transition:transform .45s cubic-bezier(.16,1,.3,1),box-shadow .45s,border-color .3s;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(180deg,var(--glass-hi),transparent 40%);opacity:.5;pointer-events:none}
+.card:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg);border-color:var(--border-strong)}
+.card > *{position:relative}
+.card h3{font-size:1.12rem;font-weight:700;letter-spacing:-.015em;margin-bottom:8px}
+.card p{color:var(--text-muted);font-size:.95rem}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.icon-chip{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center;background:var(--brand-soft);color:var(--brand);margin-bottom:18px;border:1px solid var(--border)}
+.icon-chip svg{width:20px;height:20px}
+.card .tagline{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--brand);margin-bottom:10px}
+
+/* ---------- equations ---------- */
+.eq-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.eq-card{padding:24px 26px;border-radius:var(--r-lg);background:var(--surface-2);border:1px solid var(--border);box-shadow:var(--shadow-sm);transition:border-color .3s,transform .4s cubic-bezier(.16,1,.3,1);min-width:0}
+.eq-card:hover{border-color:var(--border-strong);transform:translateY(-3px)}
+.eq-label{font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text-faint);margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.eq-label b{color:var(--brand);font-size:.7rem}
+.eq-body{font-size:1.16rem;padding:4px 0 10px;overflow-x:auto;overflow-y:hidden;color:var(--text)}
+.eq-note{font-size:.86rem;color:var(--text-muted);border-top:1px dashed var(--border);padding-top:12px;margin-top:6px}
+.callout{display:flex;gap:14px;padding:20px 22px;border-radius:var(--r-md);background:var(--brand-soft);border:1px solid var(--border);margin-top:22px;font-size:.93rem;color:var(--text)}
+.callout svg{width:20px;height:20px;color:var(--brand);flex:none;margin-top:2px}
+.callout strong{font-weight:700}
+.callout.amber{background:var(--accent-soft)}
+.callout.amber svg{color:var(--accent)}
+
+/* ---------- layout helpers ---------- */
+.split{display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:start}
+.seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--track);border:1px solid var(--border);position:relative;gap:2px}
+.seg-btn{border:none;background:transparent;color:var(--text-muted);font-size:.8rem;font-weight:600;padding:7px 14px;border-radius:999px;cursor:pointer;transition:color .2s,background .25s;position:relative;z-index:1;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.seg-btn:hover{color:var(--text)}
+.seg-btn.active{background:var(--surface-2);color:var(--text);box-shadow:var(--shadow-sm)}
+.seg.full{display:flex;width:100%}
+.seg.full .seg-btn{flex:1;justify-content:center;padding:8px 6px;font-size:.76rem}
+.legend{position:absolute;top:14px;left:14px;display:flex;flex-wrap:wrap;gap:6px 12px;padding:8px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);font-size:.7rem;font-weight:600;color:var(--text-muted);max-width:calc(100% - 28px);pointer-events:none}
+.legend.on-map{background:rgba(7,11,22,.74);border-color:rgba(255,255,255,.15);color:#e2e8f0;}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.legend i{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.legend .ln{width:14px;height:2px;border-radius:2px;display:inline-block}
+.legend .ar{width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:8px solid currentColor;transform:rotate(90deg);display:inline-block;margin:0 3px 0 1px}
+.hint{position:absolute;bottom:12px;right:14px;font-size:.68rem;font-weight:600;color:var(--text-muted);background:var(--surface-2);border:1px solid var(--border);padding:5px 10px;border-radius:999px;pointer-events:none;opacity:.92}
+.hint.on-map{background:rgba(7,11,22,.72);border-color:rgba(255,255,255,.14);color:#e2e8f0}
+.colorbar{position:absolute;bottom:12px;left:14px;display:flex;align-items:center;gap:7px;font-size:.62rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#cbd5e1;background:rgba(7,11,22,.72);border:1px solid rgba(255,255,255,.14);padding:5px 9px;border-radius:999px;pointer-events:none}
+.colorbar .bar{width:66px;height:6px;border-radius:999px;background:linear-gradient(90deg,#1e3a8a,#7c3aed,#d946ef,#fb923c,#fde047)}
+
+/* ---------- canvas shell ---------- */
+.canvas-shell{position:relative;border-radius:20px;overflow:hidden;border:1px solid var(--border);background:#08122e}
+.canvas-shell canvas{width:100%;aspect-ratio:3/2;display:block;touch-action:none;background:transparent}
+.canvas-shell canvas.grab{cursor:grab}
+.canvas-shell canvas.grabbing{cursor:grabbing}
+
+/* ---------- lab ---------- */
+.lab{padding:22px;border-radius:var(--r-xl);display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,.82fr);gap:22px;align-items:start}
+.lab-main{min-width:0;display:flex;flex-direction:column;gap:16px}
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{padding:12px 14px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);min-width:0}
+.stat .k{font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint);margin-bottom:3px}
+.stat .v{font-family:var(--font-mono);font-size:1.05rem;font-weight:600;color:var(--text);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status-pill{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-sans);font-size:.76rem;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--brand-soft);color:var(--brand);letter-spacing:0}
+.status-pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.status-pill.ok{background:var(--pos-soft);color:var(--brand)}
+.status-pill.warn{background:var(--accent-soft);color:var(--accent)}
+.status-pill.bad{background:var(--neg-soft);color:var(--neg)}
+.lab-controls{padding:20px;border-radius:20px;background:var(--surface-2);border:1px solid var(--border);display:flex;flex-direction:column;gap:17px;min-width:0}
+.ctrl-label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.76rem;font-weight:700;letter-spacing:.04em;color:var(--text-muted);margin-bottom:9px}
+.ctrl-label .val{font-family:var(--font-mono);font-size:.8rem;font-weight:600;color:var(--brand);background:var(--brand-soft);padding:2px 8px;border-radius:999px;font-variant-numeric:tabular-nums}
+.play-row{display:grid;grid-template-columns:auto 1fr auto auto;gap:8px;align-items:center}
+.play-row .btn{justify-content:center}
+.btn-play{background:linear-gradient(120deg,var(--grad-a),var(--grad-b));color:var(--on-grad);box-shadow:0 6px 18px rgba(16,185,129,.3)}
+.btn-play:hover{transform:translateY(-2px)}
+.btn-icon{width:38px;height:38px;padding:0;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:var(--surface-2);border:1px solid var(--border);color:var(--text-muted);cursor:pointer;transition:color .2s,border-color .2s,transform .2s,background .2s;flex:none}
+.btn-icon:hover{color:var(--text);border-color:var(--border-strong);transform:translateY(-1px)}
+.btn-icon svg{width:16px;height:16px}
+.btn:disabled,.btn-icon:disabled{opacity:.32;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+.btn:disabled:hover,.btn-icon:disabled:hover{border-color:var(--border);color:var(--text-muted);transform:none}
+.step-bar{display:flex;align-items:center;gap:12px;padding:0 4px;margin:-4px 0}
+.step-bar .scrub{flex:1;min-width:60px}
+.scrub{height:5px}
+.scrub::-webkit-slider-thumb{width:14px;height:14px;border-width:3px}
+.scrub::-moz-range-thumb{width:10px;height:10px;border-width:3px}
+.scrub-count{font-family:var(--font-mono);font-size:.68rem;font-weight:600;color:var(--text-muted);white-space:nowrap;font-variant-numeric:tabular-nums}
+.hero-nav{position:absolute;left:22px;bottom:22px;display:flex;align-items:center;gap:6px;z-index:2}
+.hero-btn{width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(7,11,22,.68);color:#f1f5f9;display:grid;place-items:center;cursor:pointer;transition:background .2s,transform .2s,opacity .2s}
+.hero-btn:hover{background:rgba(7,11,22,.9);transform:translateY(-1px)}
+.hero-btn:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.hero-btn svg{width:13px;height:13px}
+.hero-btn:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.race-bar{display:flex;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap}
+.race-bar .btn-icon{width:32px;height:32px;border-radius:10px}
+.race-bar .btn-icon svg{width:13px;height:13px}
+.race-bar .scrub{flex:1 1 110px;min-width:80px}
+.mini-ctrl{display:flex;align-items:center;gap:6px;margin-top:10px}
+.mini-ctrl .btn-icon{width:28px;height:28px;border-radius:9px}
+.mini-ctrl .btn-icon svg{width:12px;height:12px}
+.mini-ctrl .scrub{flex:1;min-width:36px;height:4px}
+.mini-ctrl .scrub::-webkit-slider-thumb{width:12px;height:12px;border-width:3px}
+.mini-ctrl .scrub::-moz-range-thumb{width:8px;height:8px;border-width:3px}
+.range{width:100%;-webkit-appearance:none;appearance:none;height:6px;border-radius:999px;background:linear-gradient(90deg,var(--brand) var(--fill,50%),var(--track) var(--fill,50%));outline:none;cursor:pointer;border:none}
+.range::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--solid);border:4px solid var(--brand);box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:grab;transition:transform .18s}
+.range::-webkit-slider-thumb:hover{transform:scale(1.15)}
+.range::-moz-range-thumb{width:12px;height:12px;border-radius:50%;background:var(--solid);border:4px solid var(--brand);box-shadow:0 2px 8px rgba(0,0,0,.25);cursor:grab}
+.range:disabled{opacity:.4;cursor:not-allowed}
+.field-note{font-size:.72rem;color:var(--text-faint);line-height:1.5}
+.field-note strong{color:var(--text-muted);font-weight:700}
+.ctrl-dim{opacity:.45;transition:opacity .25s}
+.flavor-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.flavor-btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:9px 11px;border-radius:13px;background:var(--surface);border:1px solid var(--border);cursor:pointer;text-align:left;color:var(--text-muted);transition:border-color .2s,background .2s,transform .2s,box-shadow .2s;font-family:inherit;min-width:0}
+.flavor-btn b{font-size:.84rem;font-weight:700;color:var(--text);display:flex;align-items:center;gap:6px}
+.flavor-btn b i{width:7px;height:7px;border-radius:50%;background:var(--c,var(--brand));flex:none}
+.flavor-btn small{font-size:.65rem;line-height:1.35;color:var(--text-faint);font-weight:500}
+.flavor-btn:hover{border-color:var(--border-strong);transform:translateY(-1px)}
+.flavor-btn.active{border-color:var(--c,var(--brand));background:var(--brand-soft);box-shadow:0 0 0 1px var(--c,var(--brand)) inset}
+.switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.switch{position:relative;width:44px;height:26px;border-radius:999px;background:var(--track);border:1px solid var(--border);cursor:pointer;flex:none;transition:background .3s,border-color .3s;padding:0}
+.switch::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.3);transition:transform .3s cubic-bezier(.34,1.4,.64,1)}
+.switch[aria-checked="true"]{background:linear-gradient(120deg,var(--grad-a),var(--grad-b));border-color:transparent}
+.switch[aria-checked="true"]::after{transform:translateX(18px)}
+.readout{padding:18px 20px;border-radius:18px;background:var(--surface-2);border:1px solid var(--border);display:flex;flex-direction:column;gap:12px;min-width:0}
+.readout-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.ro-tile{padding:11px 13px;border-radius:12px;background:var(--surface);border:1px solid var(--border);min-width:0}
+.ro-tile .k{font-size:.66rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--text-faint);margin-bottom:3px}
+.ro-tile .v{font-family:var(--font-mono);font-size:.86rem;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.readout-eq{display:flex;flex-direction:column;align-items:flex-start;gap:3px;font-size:.88rem;color:var(--text);min-height:1.7em;padding:2px 0}
+.readout-eq .lbl{font-size:.66rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--text-faint);white-space:nowrap;flex:none}
+.readout-eq #gEq{max-width:100%;min-width:0;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:thin}
+.readout-eq .katex-display{margin:.2em 0}
+
+/* ---------- flavors / race / table ---------- */
+.race-loss{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.race-chip{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border);font-size:.74rem;font-weight:700;color:var(--text-muted);min-width:0;transition:border-color .3s,background .3s}
+.race-chip span{display:inline-flex;align-items:center;white-space:nowrap}
+.race-chip i{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block;margin-right:6px}
+.race-chip b{font-family:var(--font-mono);font-weight:600;font-size:.76rem;color:var(--text);font-variant-numeric:tabular-nums}
+.race-chip.done{border-color:var(--brand);background:var(--brand-soft)}
+.race-side{display:flex;flex-direction:column;gap:12px}
+.mini-flavor{padding:16px 18px;border-radius:16px;background:var(--surface-2);border:1px solid var(--border);min-width:0}
+.mini-flavor h3{display:flex;align-items:center;gap:8px;font-size:.95rem;font-weight:700;margin-bottom:4px}
+.mini-flavor h3 i{width:8px;height:8px;border-radius:50%;flex:none}
+.mini-flavor p{font-size:.83rem;color:var(--text-muted);line-height:1.5}
+.mini-flavor .meta{margin-top:7px;display:flex;flex-wrap:wrap;gap:5px}
+.mini-flavor .meta span{font-family:var(--font-mono);font-size:.66rem;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--track);color:var(--text-muted)}
+.table-wrap{position:relative;overflow-x:auto;border-radius:var(--r-lg);border:1px solid var(--border);background:var(--surface);box-shadow:var(--shadow);margin-top:22px}
+table.compare{width:100%;border-collapse:collapse;min-width:760px;font-size:.87rem}
+table.compare th{font-size:.64rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-faint);text-align:left;padding:14px 18px;border-bottom:1px solid var(--border);white-space:nowrap}
+table.compare td{padding:15px 18px;border-bottom:1px solid var(--border);color:var(--text-muted);vertical-align:top;line-height:1.5}
+table.compare tr:last-child td{border-bottom:none}
+table.compare td:first-child{font-weight:700;color:var(--text);white-space:nowrap}
+table.compare td:first-child .sw{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
+table.compare tr:hover td{background:var(--glass-hi)}
+
+/* ---------- tuning ---------- */
+.roll-card{padding:18px 18px 20px;border-radius:var(--r-lg);background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);min-width:0;transition:transform .4s cubic-bezier(.16,1,.3,1),border-color .3s}
+.roll-card:hover{transform:translateY(-4px);border-color:var(--border-strong)}
+.roll-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:11px}
+.roll-head h3{font-size:.98rem;font-weight:700;letter-spacing:-.01em}
+.roll-head .pill{font-family:var(--font-mono);font-size:.72rem;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--track);color:var(--text-muted);white-space:nowrap}
+.roll-head .pill.good{background:var(--brand-soft);color:var(--brand)}
+.roll-head .pill.bad{background:var(--neg-soft);color:var(--neg)}
+.roll-canvas{width:100%;aspect-ratio:1.32;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);display:block}
+.roll-card p{font-size:.84rem;color:var(--text-muted);margin-top:12px;line-height:1.55}
+.roll-card p strong{color:var(--text);font-weight:700}
+
+/* ---------- beyond / connect ---------- */
+.beyond .card{padding:26px;display:flex;flex-direction:column}
+.beyond .card p{flex:1}
+.formula-mini{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--code-bg);border:1px solid var(--border);font-size:.96rem;overflow-x:auto;color:var(--text)}
+.formula-mini .katex-display{margin:.3em 0}
+.connect-card{padding:28px 30px;border-radius:var(--r-xl);background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);min-width:0}
+.connect-card h3{font-size:1.16rem;font-weight:800;letter-spacing:-.015em;margin-bottom:10px}
+.connect-card p{font-size:.93rem;color:var(--text-muted);margin-bottom:12px}
+.connect-card p strong{color:var(--text);font-weight:700}
+.deriv-box{padding:16px 18px;border-radius:16px;background:var(--code-bg);border:1px solid var(--border);overflow-x:auto;margin:14px 0}
+.link-arrow{display:inline-flex;align-items:center;gap:6px;margin-top:16px;font-weight:700;font-size:.88rem;color:var(--brand);transition:gap .2s}
+.link-arrow:hover{gap:10px}
+
+/* ---------- bento / cheat sheet ---------- */
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.bento .b{padding:22px 24px;border-radius:var(--r-lg);background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow-sm);transition:transform .4s cubic-bezier(.16,1,.3,1),border-color .3s;min-width:0}
+.bento .b:hover{transform:translateY(-3px);border-color:var(--border-strong)}
+.bento .b .k{font-size:.66rem;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--text-faint);margin-bottom:10px}
+.bento .b h4{font-size:1rem;font-weight:700;letter-spacing:-.01em;margin-bottom:8px}
+.bento .b p{font-size:.86rem;color:var(--text-muted)}
+.bento .b .big-math{font-size:1.15rem;overflow-x:auto;padding:4px 0}
+.span-4{grid-column:span 4}.span-5{grid-column:span 5}.span-7{grid-column:span 7}.span-12{grid-column:span 12}
+.b-accent{background:linear-gradient(140deg,var(--brand-soft),var(--surface) 62%);border-color:var(--border)}
+.checklist{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:12px 22px}
+.checklist li{display:flex;gap:10px;font-size:.89rem;color:var(--text-muted);align-items:flex-start}
+.checklist li svg{width:17px;height:17px;color:var(--pos);flex:none;margin-top:2px}
+.next-card{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:28px 30px;border-radius:var(--r-xl);background:linear-gradient(120deg,var(--brand-soft),var(--surface) 70%);border:1px solid var(--border);flex-wrap:wrap;margin-top:16px}
+.next-card h3{font-size:1.25rem;font-weight:800;letter-spacing:-.02em;margin-bottom:4px}
+.next-card p{font-size:.88rem;color:var(--text-muted)}
+
+/* ---------- footer ---------- */
+footer{margin-top:40px;border-top:1px solid var(--border);padding:34px 24px 46px}
+.foot{max-width:var(--maxw);margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:.82rem;color:var(--text-faint)}
+.foot .brand{font-size:.9rem}
+.foot-links{display:flex;gap:18px;flex-wrap:wrap}
+.foot-links a:hover{color:var(--text)}
+.to-top{display:inline-flex;align-items:center;gap:6px;font-weight:600}
+.to-top svg{width:14px;height:14px}
+
+/* ---------- theory ---------- */
+.theory-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+.theory-card{position:relative;padding:26px 28px;border-radius:var(--r-lg);background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);min-width:0;display:flex;flex-direction:column;transition:transform .45s cubic-bezier(.16,1,.3,1),box-shadow .45s,border-color .3s}
+.theory-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);border-color:var(--border-strong)}
+.theory-card .tagline{display:inline-block;font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--brand);margin-bottom:10px}
+.theory-card h3{font-size:1.16rem;font-weight:800;letter-spacing:-.015em;line-height:1.25;margin-bottom:10px;text-wrap:balance}
+.theory-card p{font-size:.9rem;color:var(--text-muted);line-height:1.62}
+.theory-card p + p{margin-top:10px}
+.theory-card p strong,.theory-card li strong{color:var(--text);font-weight:700}
+.theory-card ul{list-style:none;display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.theory-card ul li{position:relative;padding-left:18px;font-size:.88rem;color:var(--text-muted);line-height:1.55}
+.theory-card ul li::before{content:"";position:absolute;left:2px;top:8px;width:6px;height:6px;border-radius:50%;background:var(--brand)}
+.theory-card .formula-mini{margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--code-bg);border:1px solid var(--border);font-size:.96rem;overflow-x:auto;color:var(--text)}
+.theory-card .formula-mini .katex-display{margin:.3em 0}
+.theory-wide{grid-column:1/-1}
+.theory-visual{margin:0 0 16px;border-radius:16px;border:1px solid var(--border);background:var(--surface-2);overflow:hidden}
+.theory-visual canvas{width:100%;height:auto;aspect-ratio:16/9;display:block}
+.theory-visual .cap{padding:9px 13px;font-size:.73rem;font-weight:500;color:var(--text-faint);border-top:1px dashed var(--border);line-height:1.55}
+.theory-visual .cap b{color:var(--text-muted);font-weight:700}
+.tdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 4px 0 0;vertical-align:-1px}
+.assumption-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+.assumption{padding:14px 15px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border);min-width:0}
+.assumption h4{display:flex;align-items:center;gap:7px;font-size:.86rem;font-weight:700;letter-spacing:-.005em;color:var(--text);margin-bottom:5px}
+.assumption h4::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--brand);flex:none}
+.assumption p{font-size:.8rem;line-height:1.5;color:var(--text-muted)}
+.assumption p.fail{margin-top:7px;padding-top:7px;border-top:1px dashed var(--border);color:var(--text-faint)}
+.assumption p.fail b{color:var(--neg);font-weight:700}
+@media(max-width:980px){
+  .theory-grid{grid-template-columns:1fr}
+  .assumption-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:720px){
+  .theory-card{padding:22px}
+  .assumption-grid{grid-template-columns:1fr}
+}
+
+/* ---------- reveal ---------- */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1);transition-delay:var(--d,0ms)}
+.reveal.in{opacity:1;transform:none}
+[data-theme="dark"] .hero-card,[data-theme="dark"] .viz-panel{box-shadow:0 4px 8px rgba(0,0,0,.4),0 28px 70px rgba(0,0,0,.5)}
+
+/* ---------- responsive ---------- */
+@media(max-width:1040px){
+  .nav-links a{padding:7px 8px;font-size:.8rem}
+}
+@media(max-width:980px){
+  .hero{grid-template-columns:1fr;gap:40px;padding-top:52px}
+  .hero-visual{max-width:560px;width:100%;margin:0 auto}
+  .lab{grid-template-columns:1fr}
+  .split{grid-template-columns:1fr}
+  .span-4,.span-5{grid-column:span 6}
+  .span-7{grid-column:span 12}
+  .nav-links{display:none}
+  .nav-actions{margin-left:auto}
+}
+@media(max-width:720px){
+  .section{padding:68px 18px}
+  .hero{padding:44px 18px 24px}
+  .grid-3,.eq-grid{grid-template-columns:1fr}
+  .bento{grid-template-columns:repeat(2,1fr)}
+  .bento .b{grid-column:span 2}
+  .span-4,.span-5,.span-6,.span-7{grid-column:span 2}
+  .stats-row{grid-template-columns:1fr 1fr}
+  .stats-row .stat:last-child{grid-column:span 2}
+  .readout-grid{grid-template-columns:1fr 1fr}
+  .readout-grid .ro-tile:first-child{grid-column:span 2}
+  .checklist{grid-template-columns:1fr}
+  .hero-float{right:8px;bottom:-18px}
+  .brand-tag{display:none}
+  .site-header{padding:8px 10px 0}
+  .nav{padding-left:12px}
+  .lab{padding:14px}
+  .card,.connect-card{padding:22px}
+  .hero-card{transform:none}
+  .hide-mobile{display:none !important}
+  .hint.on-map{display:none}
+  .legend.on-map{font-size:.62rem;gap:4px 8px;padding:6px 8px;top:8px;left:8px}
+  .colorbar{font-size:.56rem;padding:4px 7px;left:8px;bottom:8px}
+  .colorbar .bar{width:46px}
+  .race-loss{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+  .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body id="top">
+
+<div class="bg-mesh" aria-hidden="true"><div class="blob blob-1"></div><div class="blob blob-2"></div><div class="blob blob-3"></div></div>
+<div class="bg-grid" aria-hidden="true"></div>
+
+<header class="site-header">
+  <nav class="nav" aria-label="Primary">
+    <a class="brand" href="#top">
+      <span class="brand-orb" aria-hidden="true"></span>
+      <span>Maths for ML</span>
+    </a>
+    <div class="nav-links">
+      <a href="#intuition">Intuition</a>
+      <a href="#math">Math</a>
+      <a href="#theory">Theory</a>
+      <a href="#lab">Lab</a>
+      <a href="#flavors">Flavors</a>
+      <a href="#tuning">Tuning</a>
+      <a href="#cheatsheet">Cheat sheet</a>
+    </div>
+    <div class="nav-actions">
+      <a href="#lab" class="btn btn-primary btn-sm hide-mobile">Open lab</a>
+      <button class="theme-toggle" id="themeToggle" aria-label="Toggle dark mode" title="Toggle theme">
+        <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+        <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <span class="theme-knob" aria-hidden="true"></span>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<main>
+
+<section class="hero">
+  <div>
+    <span class="eyebrow"><span class="dot"></span>Maths for ML · Interactive deep dive</span>
+    <h1>Gradient descent: <span class="grad-text">walk downhill</span>, blindly.</h1>
+    <p class="sub">The optimisation engine behind almost every model you've trained. Follow a point as it slides down a loss landscape — one gradient, one learning rate, four flavors — and see exactly why it works.</p>
+    <div class="cta-row">
+      <a href="#lab" class="btn btn-primary">
+        Open the lab
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+      <a href="#math" class="btn btn-ghost">Read the math</a>
+    </div>
+    <div class="chips">
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>Live contour-map lab</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>4 flavors side by side</span>
+      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 6L9 17l-5-5"/></svg>KaTeX + light &amp; dark</span>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-card">
+      <canvas id="heroCanvas" aria-label="Animated gradient descent on a loss landscape"></canvas>
+      <span class="canvas-badge"><i></i>Live descent</span>
+      <div class="hero-nav" role="group" aria-label="Hero demo step controls">
+        <button class="hero-btn" id="heroPrev" type="button" title="Previous step" aria-label="Previous step"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h3v14H6zM20 5l-10 7 10 7z"/></svg></button>
+        <button class="hero-btn" id="heroPlay" type="button" title="Pause" aria-label="Play or pause"><svg id="heroPlayIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+        <button class="hero-btn" id="heroNext" type="button" title="Next step" aria-label="Next step"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 5h3v14h-3zM4 5l10 7-10 7z"/></svg></button>
+      </div>
+    </div>
+    <div class="hero-float" aria-hidden="true">
+      <span>repeat</span><span class="k">θ ← θ − η∇L</span><span class="arrow">↓</span>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="intuition">
+  <div class="section-head reveal">
+    <div class="kicker">01 · Intuition</div>
+    <h2>What gradient descent actually does</h2>
+    <p>Forget the calculus for a second. It is a hill-walker in fog: feel the slope, step the other way, repeat.</p>
+  </div>
+  <div class="grid-3">
+    <article class="card reveal" style="--d:0ms">
+      <div class="icon-chip" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19l6-10 4 6 3-4 5 8z"/><circle cx="17.5" cy="5.5" r="2"/></svg>
+      </div>
+      <span class="tagline">The setting</span>
+      <h3>You can only feel the slope under your feet</h3>
+      <p>You are standing on a foggy hillside. You can't see the valley — but you can feel which way is uphill. The gradient is that feeling, as a vector: the steepest uphill direction. To go down, walk the opposite way.</p>
+    </article>
+    <article class="card reveal" style="--d:90ms">
+      <div class="icon-chip" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c0-5 4-9 9-9s9 4 9 9-4 9-9 9-9-4-9-9z"/><path d="M7 14c2-1 3-4 5-4s3 3 5 2"/><circle cx="12" cy="9" r="1.2"/></svg>
+      </div>
+      <span class="tagline">The landscape</span>
+      <h3>The loss is the altitude</h3>
+      <p>Each parameter setting \(\theta\) is a spot on the map, and \(L(\theta)\) is its height: how wrong the model is. Contour lines join points of equal loss. Learning is simply finding the lowest point — the minimum.</p>
+    </article>
+    <article class="card reveal" style="--d:180ms">
+      <div class="icon-chip" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4v-4h4v-4h4V8h4"/><path d="M20 4v4h-4"/><circle cx="4" cy="20" r="1.2"/></svg>
+      </div>
+      <span class="tagline">The stride</span>
+      <h3>The learning rate is your step size</h3>
+      <p>\(\eta\) scales every step. Too small and you crawl for ages; too large and you leap straight over the valley — or bounce out of it forever. Most of the art of training is choosing and scheduling this one number.</p>
+    </article>
+  </div>
+</section>
+
+<section class="section" id="math">
+  <div class="section-head reveal">
+    <div class="kicker">02 · The math</div>
+    <h2>The whole algorithm in four equations</h2>
+    <p>Every curve in the lab is produced by these lines being evaluated over and over. What changes between flavors is only <em>which</em> gradient you plug in.</p>
+  </div>
+  <div class="eq-grid">
+    <article class="eq-card reveal" style="--d:0ms">
+      <div class="eq-label"><b>01</b> Objective</div>
+      <div class="eq-body">\[ L(\theta) = \frac{1}{N}\sum_{i=1}^{N} \ell\bigl(f_\theta(x_i),\, y_i\bigr) \]</div>
+      <p class="eq-note">The average loss over \(N\) examples. \(\theta\) collects every parameter of the model. Any differentiable loss \(\ell\) works: squared error, cross-entropy, …</p>
+    </article>
+    <article class="eq-card reveal" style="--d:80ms">
+      <div class="eq-label"><b>02</b> Gradient</div>
+      <div class="eq-body">\[ \nabla_\theta L(\theta) = \begin{bmatrix} \dfrac{\partial L}{\partial \theta_1} \\[6pt] \vdots \\[4pt] \dfrac{\partial L}{\partial \theta_d} \end{bmatrix} \]</div>
+      <p class="eq-note">The vector of partial derivatives. It points in the direction of <strong>steepest increase</strong> and is always perpendicular to the contour lines of \(L\).</p>
+    </article>
+    <article class="eq-card reveal" style="--d:160ms">
+      <div class="eq-label"><b>03</b> Update rule</div>
+      <div class="eq-body">\[ \theta \leftarrow \theta - \eta\,\nabla_\theta L(\theta) \]</div>
+      <p class="eq-note">Step <em>against</em> the gradient, scaled by the learning rate \(\eta\). Repeat until the gradient is (near) zero — or until you run out of patience.</p>
+    </article>
+    <article class="eq-card reveal" style="--d:240ms">
+      <div class="eq-label"><b>04</b> A concrete loss</div>
+      <div class="eq-body">\[ L(w,b) = \frac{1}{2N}\sum_{i=1}^{N}\bigl(w x_i + b - y_i\bigr)^2 \]</div>
+      <p class="eq-note">Least-squares regression, where \(\theta=(w,b)\). Its gradient is \(\frac{1}{N}\sum_i (w x_i + b - y_i)\,(x_i, 1)\). Batch uses all \(N\) terms, SGD one, mini-batch \(B\).</p>
+    </article>
+  </div>
+  <div class="callout reveal">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.5 6.5L21 11l-6.5 2.5L12 20l-2.5-6.5L3 11l6.5-2.5z"/></svg>
+    <p><strong>Why the minus sign?</strong> Taylor's theorem says a small move \(d\) changes the loss by \(L(\theta+d)\approx L(\theta)+\nabla L\cdot d\). Choose \(d=-\eta\nabla L\) and the change is \(-\eta\|\nabla L\|^2\), which is negative whenever the gradient isn't zero. The negative gradient is literally the direction that decreases the loss fastest for a small step — no guesswork.</p>
+  </div>
+</section>
+
+<section class="section" id="theory">
+  <div class="section-head reveal">
+    <div class="kicker">03 · Theory</div>
+    <h2>The theory under the descent</h2>
+    <p>Gradient descent is first-order optimisation in its purest form. Here is why the negative gradient is the right direction, what convexity and smoothness guarantee, why stochastic gradients still work, and the assumptions that hold it all together.</p>
+  </div>
+  <div class="theory-grid">
+
+    <article class="theory-card reveal" style="--d:0ms">
+      <span class="tagline">01 · The gradient</span>
+      <h3>Why the negative gradient is steepest descent</h3>
+      <p>For a differentiable \(L:\mathbb{R}^d\to\mathbb{R}\), the directional derivative along a unit vector \(u\) is \(D_u L(\theta) = \nabla L(\theta)^T u\). By Cauchy–Schwarz this is minimised when \(u\) points opposite the gradient, so \(-\nabla L(\theta)\) is the direction of steepest decrease for an infinitesimal step.</p>
+      <div class="formula-mini">\[ \theta \leftarrow \theta - \eta\,\nabla L(\theta), \qquad L(\theta - \eta\nabla L) \approx L(\theta) - \eta\,\|\nabla L(\theta)\|^2 \]</div>
+      <p>First-order Taylor expansion shows a small enough step always decreases the loss unless \(\|\nabla L\|=0\). Points where the gradient vanishes — minima, saddle points, flat regions — are the <strong>stationary points</strong> where the algorithm stops moving.</p>
+      <div class="theory-visual">
+        <canvas data-theory-canvas="gd-grad" aria-label="Contour map with gradient vectors pointing uphill perpendicular to level curves and one negative gradient step downhill"></canvas>
+        <div class="cap"><b>Gradient field.</b> Rose arrows are \(\nabla L\), always perpendicular to the level curves and pointing uphill; the amber arrow is the update step \(-\eta\nabla L\).</div>
+      </div>
+    </article>
+
+    <article class="theory-card reveal" style="--d:80ms">
+      <span class="tagline">02 · Landscape</span>
+      <h3>Convexity decides what “optimum” means</h3>
+      <p>A function is <strong>convex</strong> if the line segment between any two points lies above its graph:</p>
+      <div class="formula-mini">\[ L\bigl(\lambda a + (1-\lambda)b\bigr) \le \lambda L(a) + (1-\lambda)L(b) \quad \forall\,\lambda\in[0,1] \]</div>
+      <p>For a convex \(L\), every local minimum is a global minimum, and any stationary point solves the problem. If in addition \(L\) is \(\mu\)-strongly convex and \(L\)-smooth, gradient descent with \(0<\eta<2/L\) converges geometrically: \(L(\theta_t) - L(\theta^*)\) shrinks by a constant factor per step.</p>
+      <p>Losses for deep networks are <strong>non-convex</strong>: they contain local minima, saddle points and plateaus. The guarantee weakens to convergence to a stationary point \(\nabla L(\theta)\approx 0\); whether that point is a good minimum depends on the landscape and the trajectory.</p>
+      <div class="theory-visual">
+        <canvas data-theory-canvas="gd-convex" aria-label="Side-by-side convex parabola with a chord above it and a non-convex curve with local and global minima"></canvas>
+        <div class="cap"><b>Convex vs. non-convex.</b> Left: a convex function has one valley and no misleading minima. Right: a non-convex function can trap gradient descent in a local minimum.</div>
+      </div>
+    </article>
+
+    <article class="theory-card reveal" style="--d:0ms">
+      <span class="tagline">03 · Step size</span>
+      <h3>Smoothness sets the stability limit</h3>
+      <p>Call \(L\) \(L\)-smooth if its gradient is \(L\)-Lipschitz: \(\|\nabla L(a)-\nabla L(b)\|\le L\|a-b\|\). The descent lemma then bounds the actual change for a step \(\theta^+ = \theta - \eta\nabla L(\theta)\):</p>
+      <div class="formula-mini">\[ L(\theta^+) \le L(\theta) - \eta\left(1-\frac{\eta L}{2}\right)\|\nabla L(\theta)\|^2 \]</div>
+      <p>The loss is guaranteed to decrease whenever \(0<\eta<2/L\), and the worst-case fixed step is \(\eta=1/L\). For a quadratic \(f(x)=\tfrac12 ax^2\), one step multiplies \(x\) by \((1-\eta a)\), so convergence requires \(|1-\eta a|<1\), i.e. \(0<\eta<2/a\).</p>
+      <p>Too small \(\eta\) crawls; too large overshoots and oscillates or diverges. On an elongated valley the condition number \(\kappa=a_{\max}/a_{\min}\) forces \(\eta<2/a_{\max}\) while progress along the flat direction shrinks only like \(1-\eta a_{\min}\) — the source of zig-zagging.</p>
+      <div class="theory-visual">
+        <canvas data-theory-canvas="gd-step" aria-label="Parabola with two gradient descent trajectories: one converging smoothly and one overshooting and diverging"></canvas>
+        <div class="cap"><b>Same curve, two step sizes.</b> Both trajectories start at \(x=1.6\) on \(f(x)=x^2\). Emerald \(\eta=0.25\) converges; rose \(\eta=1.05\) overshoots and diverges.</div>
+      </div>
+      <div class="callout amber">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+        <p><strong>Why gradient descent needs a smooth loss.</strong> The descent lemma assumes the gradient cannot change arbitrarily fast over one step. Kinks (ReLU, absolute value) are handled with subgradients, but the quadratic decrease argument above no longer holds at the nondifferentiable points.</p>
+      </div>
+    </article>
+
+    <article class="theory-card reveal" style="--d:80ms">
+      <span class="tagline">04 · Estimating the gradient</span>
+      <h3>Batch, stochastic and mini-batch</h3>
+      <p>Write the objective as an average over \(N\) examples, \(L(\theta)=\frac1N\sum_{i=1}^N \ell_i(\theta)\).</p>
+      <ul>
+        <li><strong>Batch GD</strong> uses the exact gradient \(\nabla L(\theta)=\frac1N\sum_i\nabla\ell_i(\theta)\). Deterministic descent, stable, but one update costs a full pass over the data.</li>
+        <li><strong>Stochastic GD</strong> samples one index \(i\) and uses \(g_t=\nabla\ell_i(\theta_t)\). Since \(\mathbb{E}[g_t\mid\theta_t]=\nabla L(\theta_t)\), it is an <strong>unbiased</strong> gradient estimate whose variance comes from sample noise. Each update is cheap and frequent; convergence requires step sizes with \(\sum_t\eta_t=\infty\) and \(\sum_t\eta_t^2<\infty\) (Robbins–Monro), e.g. \(\eta_t\propto 1/t\).</li>
+        <li><strong>Mini-batch GD</strong> averages \(B\) samples. The estimate stays unbiased and its variance drops to \(\sigma^2/B\): noise standard deviation shrinks like \(1/\sqrt{B}\), giving a smoothness-versus-cost dial.</li>
+      </ul>
+      <p>Noise is not purely a nuisance — it lets SGD leave shallow local minima and saddle regions that deterministic descent can sit in.</p>
+      <div class="theory-visual">
+        <canvas data-theory-canvas="gd-flavors" aria-label="Three descent paths on a contour map: batch smooth, stochastic noisy, mini-batch in between"></canvas>
+        <div class="cap"><b>Noise vs. progress.</b> <span class="tdot" style="background:#06b6d4"></span> Batch (exact) &nbsp;·&nbsp; <span class="tdot" style="background:#f59e0b"></span> Mini-batch &nbsp;·&nbsp; <span class="tdot" style="background:#f43f5e"></span> Stochastic. Same start, same contour map.</div>
+      </div>
+    </article>
+
+    <article class="theory-card reveal" style="--d:0ms">
+      <span class="tagline">05 · Momentum</span>
+      <h3>Give the gradient memory</h3>
+      <p>Momentum accumulates past gradients into a velocity \(v\) and steps along it:</p>
+      <div class="formula-mini">\[ v \leftarrow \beta v + \nabla L(\theta), \qquad \theta \leftarrow \theta - \eta v, \qquad \beta\in[0,1) \]</div>
+      <p>Unrolling the recursion shows \(v_t=\sum_{k\ge 0}\beta^k g_{t-k}\) (up to a \((1-\beta)\) scaling): an exponentially weighted moving average of past gradients. Along a consistent slope the contributions add, so the effective step is \(\eta/(1-\beta)\) times a single gradient; across a zig-zag they alternate signs and cancel. With \(\beta=0.9\), the effective step is about \(10\times\) — this is how momentum powers through ill-conditioned valleys without raising \(\eta\) past its stability limit.</p>
+      <div class="theory-visual">
+        <canvas data-theory-canvas="gd-momentum" aria-label="Elongated valley contour with plain gradient descent zig-zagging slowly and momentum cutting toward the minimum"></canvas>
+        <div class="cap"><b>Valley test.</b> <span class="tdot" style="background:#f43f5e"></span> Plain GD zig-zags across the steep wall while crawling along the valley. <span class="tdot" style="background:#059669"></span> Momentum (\(\beta=0.9\)) damps the oscillation and accelerates along the valley floor.</div>
+      </div>
+    </article>
+
+    <article class="theory-card reveal" style="--d:80ms">
+      <span class="tagline">06 · Adaptive methods</span>
+      <h3>Adam: one stride per parameter</h3>
+      <p>RMSprop keeps a running average of squared gradients and divides each step by its square root, so steep coordinates are damped and flat ones are amplified:</p>
+      <div class="formula-mini">\[ s \leftarrow \rho s + (1-\rho)g^2, \qquad \theta \leftarrow \theta - \eta\,\frac{g}{\sqrt{s}+\varepsilon} \]</div>
+      <p>Adam adds momentum on top and corrects the initial bias of both running averages (\(t\) counts steps from 1):</p>
+      <div class="formula-mini">\[ m_t = \beta_1 m_{t-1} + (1-\beta_1)g_t, \qquad v_t = \beta_2 v_{t-1} + (1-\beta_2)g_t^2 \]</div>
+      <div class="formula-mini">\[ \hat m_t = \frac{m_t}{1-\beta_1^t}, \qquad \hat v_t = \frac{v_t}{1-\beta_2^t}, \qquad \theta \leftarrow \theta - \eta\,\frac{\hat m_t}{\sqrt{\hat v_t}+\varepsilon} \]</div>
+      <p>Typical defaults are \(\beta_1=0.9\), \(\beta_2=0.999\), \(\varepsilon=10^{-8}\). Because the update is normalised coordinate-wise (roughly \(\pm\eta\) per parameter for persistent gradients), Adam is less sensitive to gradient scale and to the condition number than plain GD — though it still needs a sensible \(\eta\), does not guarantee global convergence on non-convex problems, and can generalise differently from SGD.</p>
+      <div class="theory-visual">
+        <canvas data-theory-canvas="gd-adam" aria-label="Schematic bar comparison of raw gradient magnitudes and Adam's normalized per-parameter updates"></canvas>
+        <div class="cap"><b>Per-parameter scaling (schematic).</b> Raw gradients differ wildly across coordinates; Adam's normalised update \(|m/\sqrt{v}|\) puts every coordinate on a comparable footing.</div>
+      </div>
+    </article>
+
+    <article class="theory-card theory-wide reveal" style="--d:0ms">
+      <span class="tagline">07 · Assumptions</span>
+      <h3>When the convergence guarantees hold</h3>
+      <p>Gradient descent is robust, but every theorem about it is conditional. These are the assumptions behind the results above — and what breaks when they fail.</p>
+      <div class="assumption-grid">
+        <div class="assumption">
+          <h4>Differentiable loss</h4>
+          <p>\(\nabla L(\theta)\) exists at every point the iterates visit.</p>
+          <p class="fail"><b>If violated:</b> kinks (ReLU, L1, absolute value) require subgradients; plain GD can stall or step inconsistently at them.</p>
+        </div>
+        <div class="assumption">
+          <h4>Convexity (for a global optimum)</h4>
+          <p>Every local minimum is global, so stopping with \(\nabla L=0\) solves the problem.</p>
+          <p class="fail"><b>If violated:</b> non-convex losses (neural nets) may trap GD in a local minimum or saddle point rather than the global one.</p>
+        </div>
+        <div class="assumption">
+          <h4>Smoothness &amp; step-size bound</h4>
+          <p>\(L\)-smoothness guarantees decrease for any fixed \(0<\eta<2/L\).</p>
+          <p class="fail"><b>If violated:</b> \(\eta\) too large causes overshoot, oscillation and divergence (as in the tuning rolls).</p>
+        </div>
+        <div class="assumption">
+          <h4>Unbiased gradient estimates</h4>
+          <p>For SGD and mini-batch, \(\mathbb{E}[g_t\mid\theta_t]=\nabla L(\theta_t)\) with bounded variance.</p>
+          <p class="fail"><b>If violated:</b> biased sampling or a non-representative loss converges to the minimum of the wrong objective.</p>
+        </div>
+        <div class="assumption">
+          <h4>i.i.d. sampling</h4>
+          <p>Stochastic gradients draw independent samples from the same data distribution.</p>
+          <p class="fail"><b>If violated:</b> correlated or drifting batches make updates biased or unstable, and convergence rates degrade.</p>
+        </div>
+        <div class="assumption">
+          <h4>Momentum \(\beta\in[0,1)\)</h4>
+          <p>The velocity recursion is a stable geometric average when the decay factor stays below 1.</p>
+          <p class="fail"><b>If violated:</b> \(\beta\ge 1\) lets velocity accumulate without damping, so oscillations grow and the iterates diverge.</p>
+        </div>
+      </div>
+    </article>
+
+  </div>
+</section>
+
+<section class="section" id="lab">
+  <div class="section-head reveal">
+    <div class="kicker">04 · The lab</div>
+    <h2>Gradient Descent Lab</h2>
+    <p>Pick a loss landscape and a flavor, then press play. Every update measures a gradient (<span style="color:var(--neg);font-weight:700">rose</span>) and takes a step against it (<span style="color:var(--accent);font-weight:700">amber</span>). Click or drag anywhere on the map to choose where descent starts.</p>
+  </div>
+  <div class="lab glass reveal">
+    <div class="lab-main">
+      <div class="stats-row">
+        <div class="stat"><div class="k">Step</div><div class="v" id="gSteps">0</div></div>
+        <div class="stat"><div class="k">Samples seen</div><div class="v" id="gSamples">0</div></div>
+        <div class="stat"><div class="k">Status</div><div class="v"><span class="status-pill" id="gStatus">Ready</span></div></div>
+      </div>
+      <div class="step-bar">
+        <span class="scrub-count">Step <b id="gPos">0</b> / <b id="gMax">0</b></span>
+        <input class="range scrub" id="gScrub" type="range" min="0" max="0" step="1" value="0" aria-label="Scrub through gradient descent steps">
+      </div>
+      <div class="canvas-shell">
+        <canvas id="labCanvas" class="grab" aria-label="Interactive gradient descent contour map. Click or drag to set the starting point."></canvas>
+        <div class="legend on-map">
+          <span><i style="background:#ffffff"></i>θ (current)</span>
+          <span><span class="ln" style="background:#ffffff"></span>path</span>
+          <span style="color:#fb7185"><span class="ar" style="border-bottom-color:currentColor"></span>∇L (uphill)</span>
+          <span style="color:#fbbf24"><span class="ar" style="border-bottom-color:currentColor"></span>step −η∇L</span>
+        </div>
+        <div class="colorbar"><span>low</span><span class="bar"></span><span>high</span></div>
+        <div class="hint on-map">Click or drag on the map to set the start point</div>
+      </div>
+      <div class="readout">
+        <div class="readout-grid">
+          <div class="ro-tile"><div class="k"><span style="text-transform:none">θ</span> = (<span style="text-transform:none">θ₁, θ₂</span>)</div><div class="v" id="gTheta">—</div></div>
+          <div class="ro-tile"><div class="k">Loss <span style="text-transform:none">L(θ)</span></div><div class="v" id="gLoss">—</div></div>
+          <div class="ro-tile"><div class="k"><span style="text-transform:none">‖∇L(θ)‖</span></div><div class="v" id="gGrad">—</div></div>
+        </div>
+        <div class="readout-eq"><span class="lbl" id="gEqLbl">Last update</span><div id="gEq">No step yet — press Play or Step.</div></div>
+      </div>
+    </div>
+    <aside class="lab-controls">
+      <div>
+        <div class="ctrl-label">Playback</div>
+        <div class="play-row">
+          <button class="btn btn-icon" id="gPrevBtn" type="button" title="Previous step" aria-label="Previous step">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h3v14H6zM20 5l-10 7 10 7z"/></svg>
+          </button>
+          <button class="btn btn-play" id="gPlayBtn" type="button" aria-label="Play or pause">
+            <svg id="gPlayIcon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>
+            <span id="gPlayText">Play</span>
+          </button>
+          <button class="btn btn-icon" id="gStepBtn" type="button" title="Next step" aria-label="Next step">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 5h3v14h-3zM4 5l10 7-10 7z"/></svg>
+          </button>
+          <button class="btn btn-icon" id="gResetBtn" type="button" title="Reset to start point" aria-label="Reset run">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/></svg>
+          </button>
+        </div>
+      </div>
+      <div>
+        <div class="ctrl-label">Flavor</div>
+        <div class="flavor-grid" role="group" aria-label="Gradient descent flavor">
+          <button class="flavor-btn active" data-flavor="vanilla" type="button" style="--c:#10b981"><b><i></i>Vanilla</b><small>exact gradient, one step</small></button>
+          <button class="flavor-btn" data-flavor="batch" type="button" style="--c:#06b6d4"><b><i></i>Batch</b><small>all 64 samples / update</small></button>
+          <button class="flavor-btn" data-flavor="sgd" type="button" style="--c:#f43f5e"><b><i></i>Stochastic</b><small>1 random sample / update</small></button>
+          <button class="flavor-btn" data-flavor="mini" type="button" style="--c:#f59e0b"><b><i></i>Mini-batch</b><small>B random samples / update</small></button>
+        </div>
+        <p class="field-note" id="flavorNote" style="margin-top:9px"><strong>Vanilla:</strong> one exact gradient of the landscape per step. No sampling, no noise — the textbook update.</p>
+      </div>
+      <div>
+        <div class="ctrl-label">Learning rate <span style="text-transform:none">η</span> <span class="val" id="gEtaVal">0.35</span></div>
+        <input class="range" id="gEta" type="range" min="0.02" max="1" step="0.01" value="0.35" aria-label="Learning rate eta">
+        <p class="field-note" style="margin-top:8px">Step size. Too small crawls; too big overshoots the valley and can diverge.</p>
+      </div>
+      <div id="batchWrap" class="ctrl-dim" aria-hidden="false">
+        <div class="ctrl-label">Mini-batch size B <span class="val" id="gBatchVal">8</span></div>
+        <input class="range" id="gBatch" type="range" min="2" max="32" step="1" value="8" aria-label="Mini-batch size" disabled>
+        <p class="field-note" style="margin-top:8px">Active for Mini-batch. Bigger B → less noise (∝ 1/√B), more work per step.</p>
+      </div>
+      <div>
+        <div class="switch-row">
+          <div>
+            <div class="ctrl-label" style="margin-bottom:3px">Momentum <span class="val">β = 0.9</span></div>
+            <p class="field-note">Keep rolling with a memory of past gradients.</p>
+          </div>
+          <button class="switch" id="gMom" type="button" role="switch" aria-checked="false" aria-label="Toggle momentum"></button>
+        </div>
+      </div>
+      <div>
+        <div class="ctrl-label">Landscape</div>
+        <div class="seg full" role="group" aria-label="Loss landscape">
+          <button class="seg-btn active" data-landscape="bowl" type="button">Bowl</button>
+          <button class="seg-btn" data-landscape="valley" type="button">Valley</button>
+          <button class="seg-btn" data-landscape="wells" type="button">Two wells</button>
+        </div>
+        <p class="field-note" style="margin-top:8px"><strong>Bowl:</strong> round basin. <strong>Valley:</strong> long narrow ravine — try momentum here. <strong>Two wells:</strong> which minimum you reach depends on where you start.</p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="section" id="flavors">
+  <div class="section-head reveal">
+    <div class="kicker">05 · The flavors</div>
+    <h2>One update rule, four ways to estimate the gradient</h2>
+    <p>The algorithm never changes — only how much data you look at before each step. Watch all four race down the same bowl, from the same start, taking one update per tick.</p>
+  </div>
+  <div class="split">
+    <div class="glass reveal" style="padding:12px">
+      <div class="canvas-shell">
+        <canvas id="raceCanvas" aria-label="Race between vanilla, batch, stochastic and mini-batch gradient descent on a loss landscape"></canvas>
+        <div class="legend on-map">
+          <span><span class="ln" style="background:#10b981"></span>Vanilla</span>
+          <span><span class="ln" style="background:#06b6d4"></span>Batch</span>
+          <span><span class="ln" style="background:#f43f5e"></span>Stochastic</span>
+          <span><span class="ln" style="background:#f59e0b"></span>Mini-batch</span>
+        </div>
+      </div>
+      <div style="padding:13px 6px 4px">
+        <div class="race-loss">
+          <div class="race-chip" id="rc-vanilla"><span><i style="background:#10b981"></i>Vanilla · L(θ)</span><b>—</b></div>
+          <div class="race-chip" id="rc-batch"><span><i style="background:#06b6d4"></i>Batch · L(θ)</span><b>—</b></div>
+          <div class="race-chip" id="rc-sgd"><span><i style="background:#f43f5e"></i>Stochastic · L(θ)</span><b>—</b></div>
+          <div class="race-chip" id="rc-mini"><span><i style="background:#f59e0b"></i>Mini-batch · L(θ)</span><b>—</b></div>
+        </div>
+        <div class="race-bar">
+          <button class="btn btn-icon" id="rcPrev" type="button" title="Previous step" aria-label="Previous race step"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h3v14H6zM20 5l-10 7 10 7z"/></svg></button>
+          <button class="btn btn-icon" id="rcPlay" type="button" title="Play" aria-label="Play or pause race"><svg id="rcPlayIcon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+          <button class="btn btn-icon" id="rcNext" type="button" title="Next step" aria-label="Next race step"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 5h3v14h-3zM4 5l10 7-10 7z"/></svg></button>
+          <button class="btn btn-icon" id="rcReset" type="button" title="Reset race" aria-label="Reset race"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/></svg></button>
+          <input class="range scrub" id="rcScrub" type="range" min="0" max="0" step="1" value="0" aria-label="Scrub through race steps">
+          <span class="scrub-count">Step <b id="rcPos">0</b> / <b id="rcMax">0</b></span>
+        </div>
+      </div>
+    </div>
+    <div class="race-side">
+      <div class="mini-flavor reveal" style="--d:0ms">
+        <h3><i style="background:#10b981"></i>Vanilla gradient descent</h3>
+        <p>The plain textbook rule on the loss surface: measure the exact gradient, step against it. Deterministic, smooth, predictable.</p>
+        <div class="meta"><span>exact ∇L</span><span>no noise</span><span>baseline</span></div>
+      </div>
+      <div class="mini-flavor reveal" style="--d:70ms">
+        <h3><i style="background:#06b6d4"></i>Batch gradient descent</h3>
+        <p>The ML incarnation: compute the gradient over the <em>entire</em> dataset before one update. One step = one full pass (an epoch) over the data.</p>
+        <div class="meta"><span>all N samples</span><span>1 update / epoch</span><span>deterministic</span></div>
+      </div>
+      <div class="mini-flavor reveal" style="--d:140ms">
+        <h3><i style="background:#f43f5e"></i>Stochastic gradient descent</h3>
+        <p>Draw <em>one</em> random sample per update. The gradient is noisy — the path zig-zags — but updates are cheap and arrive far more often.</p>
+        <div class="meta"><span>1 sample</span><span>N updates / epoch</span><span>high noise</span></div>
+      </div>
+      <div class="mini-flavor reveal" style="--d:210ms">
+        <h3><i style="background:#f59e0b"></i>Mini-batch gradient descent</h3>
+        <p>Average \(B\) random samples per update. Noise shrinks like \(1/\sqrt{B}\) while staying far cheaper than batch — the default in deep learning.</p>
+        <div class="meta"><span>B samples</span><span>N/B updates / epoch</span><span>tunable noise</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="callout amber reveal">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
+    <p><strong>Vanilla vs Batch — the same math, two lenses.</strong> Written as \(\theta\leftarrow\theta-\eta\nabla L(\theta)\), the update is identical. “Vanilla” names the plain algorithm on an abstract loss surface; “Batch” says <em>how</em> the gradient is computed — averaged over the whole dataset — so one update costs one full pass. In the lab, Batch uses 64 synthetic samples while Vanilla differentiates the surface directly, which is why their paths differ by a hair. Both are deterministic.</p>
+  </div>
+  <div class="table-wrap reveal">
+    <table class="compare">
+      <thead>
+        <tr><th>Flavor</th><th>Data per update</th><th>Gradient noise</th><th>Updates per epoch</th><th>Best when…</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="sw" style="background:#10b981"></span>Vanilla</td>
+          <td>Exact gradient of \(L(\theta)\)</td>
+          <td>None — deterministic</td>
+          <td>— (one step at a time)</td>
+          <td>Small problems, teaching, or checking the pure mechanics.</td>
+        </tr>
+        <tr>
+          <td><span class="sw" style="background:#06b6d4"></span>Batch</td>
+          <td>All \(N\) samples</td>
+          <td>None — deterministic average</td>
+          <td>1 update</td>
+          <td>Datasets that fit in memory and need stable, smooth progress.</td>
+        </tr>
+        <tr>
+          <td><span class="sw" style="background:#f43f5e"></span>Stochastic (SGD)</td>
+          <td>1 random sample</td>
+          <td>High — individual samples are noisy</td>
+          <td>\(N\) updates</td>
+          <td>Huge datasets or streaming data; noise can even escape poor minima.</td>
+        </tr>
+        <tr>
+          <td><span class="sw" style="background:#f59e0b"></span>Mini-batch</td>
+          <td>\(B\) random samples (2–32 here)</td>
+          <td>Low — shrinks as \(1/\sqrt{B}\)</td>
+          <td>\(N/B\) updates</td>
+          <td>Almost always: hardware-friendly, smooth enough, fast enough.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout reveal">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.5 6.5L21 11l-6.5 2.5L12 20l-2.5-6.5L3 11l6.5-2.5z"/></svg>
+    <p><strong>Why does noise shrink with batch size?</strong> The batch gradient is an average of \(B\) random sample gradients. Each has variance \(\sigma^2\); the average of \(B\) independent ones has variance \(\sigma^2/B\), so the noise standard deviation is \(\sigma/\sqrt{B}\). To halve the noise you need a batch four times as large — and four times the compute per step.</p>
+  </div>
+</section>
+
+<section class="section" id="tuning">
+  <div class="section-head reveal">
+    <div class="kicker">06 · Tuning the learning rate</div>
+    <h2>The same algorithm, three different fates</h2>
+    <p>Both canvases run gradient descent on \(f(x)=x^2\) from \(x=1.6\), with \(\nabla f(x)=2x\). Only the learning rate changes — watch what it does to the trajectory.</p>
+  </div>
+  <div class="grid-3">
+    <div class="roll-card reveal" style="--d:0ms">
+      <div class="roll-head"><h3>Too small</h3><span class="pill">η = 0.01</span></div>
+      <canvas class="roll-canvas" id="rollSmall" aria-label="Gradient descent with a tiny learning rate crawling down the parabola"></canvas>
+      <div class="mini-ctrl" role="group" aria-label="Step controls for eta = 0.01">
+        <button class="btn btn-icon" type="button" data-roll="rollSmall" data-act="prev" title="Previous step" aria-label="Previous step"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h3v14H6zM20 5l-10 7 10 7z"/></svg></button>
+        <button class="btn btn-icon" type="button" data-roll="rollSmall" data-act="play" title="Play" aria-label="Play or pause"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+        <button class="btn btn-icon" type="button" data-roll="rollSmall" data-act="next" title="Next step" aria-label="Next step"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 5h3v14h-3zM4 5l10 7-10 7z"/></svg></button>
+        <button class="btn btn-icon" type="button" data-roll="rollSmall" data-act="reset" title="Reset" aria-label="Reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/></svg></button>
+        <input class="range scrub" type="range" data-roll="rollSmall" data-act="scrub" min="0" max="0" step="1" value="0" aria-label="Scrub steps for eta = 0.01">
+        <span class="scrub-count"><b data-roll="rollSmall" data-act="pos">0</b>/<b data-roll="rollSmall" data-act="max">0</b></span>
+      </div>
+      <p><strong>Crawls.</strong> Each step shrinks \(x\) by only 2%. It is still going downhill and will converge — in about 250 steps. Correct but painfully slow.</p>
+    </div>
+    <div class="roll-card reveal" style="--d:90ms">
+      <div class="roll-head"><h3>Just right</h3><span class="pill good">η = 0.25</span></div>
+      <canvas class="roll-canvas" id="rollGood" aria-label="Gradient descent with a good learning rate converging smoothly to the minimum"></canvas>
+      <div class="mini-ctrl" role="group" aria-label="Step controls for eta = 0.25">
+        <button class="btn btn-icon" type="button" data-roll="rollGood" data-act="prev" title="Previous step" aria-label="Previous step"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h3v14H6zM20 5l-10 7 10 7z"/></svg></button>
+        <button class="btn btn-icon" type="button" data-roll="rollGood" data-act="play" title="Play" aria-label="Play or pause"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+        <button class="btn btn-icon" type="button" data-roll="rollGood" data-act="next" title="Next step" aria-label="Next step"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 5h3v14h-3zM4 5l10 7-10 7z"/></svg></button>
+        <button class="btn btn-icon" type="button" data-roll="rollGood" data-act="reset" title="Reset" aria-label="Reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/></svg></button>
+        <input class="range scrub" type="range" data-roll="rollGood" data-act="scrub" min="0" max="0" step="1" value="0" aria-label="Scrub steps for eta = 0.25">
+        <span class="scrub-count"><b data-roll="rollGood" data-act="pos">0</b>/<b data-roll="rollGood" data-act="max">0</b></span>
+      </div>
+      <p><strong>Converges fast.</strong> Every step halves the distance to zero: \(x \leftarrow 0.5x\). Smooth, monotone, no overshoot — down to the minimum in a handful of steps.</p>
+    </div>
+    <div class="roll-card reveal" style="--d:180ms">
+      <div class="roll-head"><h3>Too large</h3><span class="pill bad">η = 1.05</span></div>
+      <canvas class="roll-canvas" id="rollBig" aria-label="Gradient descent with too large a learning rate overshooting and diverging"></canvas>
+      <div class="mini-ctrl" role="group" aria-label="Step controls for eta = 1.05">
+        <button class="btn btn-icon" type="button" data-roll="rollBig" data-act="prev" title="Previous step" aria-label="Previous step"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h3v14H6zM20 5l-10 7 10 7z"/></svg></button>
+        <button class="btn btn-icon" type="button" data-roll="rollBig" data-act="play" title="Play" aria-label="Play or pause"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+        <button class="btn btn-icon" type="button" data-roll="rollBig" data-act="next" title="Next step" aria-label="Next step"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15 5h3v14h-3zM4 5l10 7-10 7z"/></svg></button>
+        <button class="btn btn-icon" type="button" data-roll="rollBig" data-act="reset" title="Reset" aria-label="Reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 3v6h6"/></svg></button>
+        <input class="range scrub" type="range" data-roll="rollBig" data-act="scrub" min="0" max="0" step="1" value="0" aria-label="Scrub steps for eta = 1.05">
+        <span class="scrub-count"><b data-roll="rollBig" data-act="pos">0</b>/<b data-roll="rollBig" data-act="max">0</b></span>
+      </div>
+      <p><strong>Diverges.</strong> Each step multiplies \(x\) by \(1-2\eta=-1.1\): it overshoots, flips sides, and the oscillations grow. The loss blows up instead of falling.</p>
+    </div>
+  </div>
+  <div class="callout reveal">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.5 6.5L21 11l-6.5 2.5L12 20l-2.5-6.5L3 11l6.5-2.5z"/></svg>
+    <p><strong>The stability rule for a quadratic.</strong> For \(f(x)=\tfrac{1}{2}ax^2\), one step multiplies \(x\) by \((1-\eta a)\). It converges only when \(|1-\eta a|<1\), i.e. \(0<\eta<2/a\). Here \(a=2\), so the cliff sits at \(\eta=1\): below it you converge, above it you oscillate ever more wildly. Ill-conditioned valleys have a large \(a\) in one direction and a tiny one in another — one \(\eta\) has to satisfy the strictest direction, which is why the valley crawls and why momentum helps.</p>
+  </div>
+</section>
+
+<section class="section" id="beyond">
+  <div class="section-head reveal">
+    <div class="kicker">07 · Beyond vanilla</div>
+    <h2>Three upgrades you'll meet in every optimizer</h2>
+    <p>Plain gradient descent treats every direction and every step the same. Modern optimizers add memory and per-parameter scaling on top of the exact same update rule.</p>
+  </div>
+  <div class="grid-3 beyond">
+    <article class="card reveal" style="--d:0ms">
+      <div class="icon-chip" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9 15l4-4M13 7v4h4"/></svg>
+      </div>
+      <span class="tagline">Momentum</span>
+      <h3>Give the ball some inertia</h3>
+      <p>Keep a running velocity that accumulates past gradients. Along a consistent slope it speeds up; across a zig-zag it cancels itself out. In the lab, turn on Momentum on the <strong style="color:var(--text)">Valley</strong> landscape to see it cut through the ravine.</p>
+      <div class="formula-mini">\[ \mathbf{v} \leftarrow \beta\mathbf{v} + \nabla L, \qquad \theta \leftarrow \theta - \eta\mathbf{v} \]</div>
+      <p class="field-note" style="margin-top:10px">Typical \(\beta = 0.9\). You can try exactly this in the lab above.</p>
+    </article>
+    <article class="card reveal" style="--d:90ms">
+      <div class="icon-chip" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
+      </div>
+      <span class="tagline">RMSprop</span>
+      <h3>Give each parameter its own stride</h3>
+      <p>Track a running average of squared gradients per parameter and divide the step by its square root. Parameters with steep, noisy gradients get smaller steps; flat ones get larger steps — no manual per-coordinate tuning.</p>
+      <div class="formula-mini">\[ s \leftarrow \rho s + (1-\rho)(\nabla L)^2 \]
+\[ \theta \leftarrow \theta - \eta\,\frac{\nabla L}{\sqrt{s}+\varepsilon} \]</div>
+      <p class="field-note" style="margin-top:10px">Typical \(\rho = 0.9\). Adam adds momentum on top of this idea.</p>
+    </article>
+    <article class="card reveal" style="--d:180ms">
+      <div class="icon-chip" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M5 8l7-5 7 5M5 16l7 5 7-5"/></svg>
+      </div>
+      <span class="tagline">Adam</span>
+      <h3>Momentum + scaling, done together</h3>
+      <p>Adam keeps both a running mean \(m\) (momentum) and a running squared gradient \(v\) (RMSprop), corrects them for their initial bias, and takes a step \(\propto \hat{m}/\sqrt{\hat{v}}\).</p>
+      <div class="formula-mini">\[ m \leftarrow \beta_1 m + (1-\beta_1)\nabla L \]
+\[ v \leftarrow \beta_2 v + (1-\beta_2)(\nabla L)^2 \]
+\[ \theta \leftarrow \theta - \eta\,\frac{\hat{m}}{\sqrt{\hat{v}}+\varepsilon} \]</div>
+      <p class="field-note" style="margin-top:10px">With \(\beta_1=0.9,\ \beta_2=0.999\). The default starting point for deep nets.</p>
+    </article>
+  </div>
+</section>
+
+<section class="section" id="connect">
+  <div class="section-head reveal">
+    <div class="kicker">08 · Making connections</div>
+    <h2>The perceptron was doing gradient descent all along</h2>
+    <p>Two different-looking algorithms, one mechanism. Replace the perceptron's hard step with a smooth loss and the update rule falls straight out of calculus.</p>
+  </div>
+  <div class="split">
+    <div class="connect-card reveal">
+      <h3>Perceptron loss → perceptron rule</h3>
+      <p>For a single point \((\mathbf{x},y)\) the perceptron loss is \(L(\mathbf{w}) = \max\bigl(0,\,-y(\mathbf{w}^T\mathbf{x}+w_0)\bigr)\). It is zero when the point is classified correctly and grows linearly while it is wrong. Where the point is misclassified, the loss is \(-y(\mathbf{w}^T\mathbf{x}+w_0)\), so:</p>
+      <div class="deriv-box">\[ \nabla_{\mathbf{w}} L = -y\,\mathbf{x}, \qquad \frac{\partial L}{\partial w_0} = -y \]</div>
+      <p>Plug this into a stochastic gradient-descent step with learning rate \(\eta\), and the two minus signs cancel:</p>
+      <div class="deriv-box">\[ \mathbf{w} \leftarrow \mathbf{w} - \eta(-y\,\mathbf{x}) = \mathbf{w} + \eta\,y\,\mathbf{x} \]</div>
+      <p>The perceptron update <strong>is</strong> SGD with learning rate \(1\) on a single misclassified example. Its stopping rule — update only on mistakes — is the subgradient of a piecewise-linear loss. No gradient is zero at the boundary, which is exactly why the perceptron cannot express confidence or use calculus to pick a margin. Swap the loss for something smooth and you land in gradient-descent territory.</p>
+      <a class="link-arrow" href="perceptron-learning-algorithm.html">Read the Perceptron deep dive
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+    <article class="card reveal" style="--d:120ms">
+      <h3 style="display:flex;align-items:center;gap:10px;margin-bottom:14px"><span style="width:30px;height:30px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;background:var(--brand-soft);color:var(--brand)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>What a smooth loss buys you</h3>
+      <ul style="list-style:none;display:flex;flex-direction:column;gap:12px;margin-top:4px">
+        <li style="position:relative;padding-left:20px;font-size:.9rem;color:var(--text-muted)"><span style="position:absolute;left:2px;top:9px;width:6px;height:6px;border-radius:50%;background:var(--brand)"></span><strong style="color:var(--text)">Confidence, not just class.</strong> Cross-entropy and hinge losses keep pushing until the margin is large — a point barely correct still gets a gradient.</li>
+        <li style="position:relative;padding-left:20px;font-size:.9rem;color:var(--text-muted)"><span style="position:absolute;left:2px;top:9px;width:6px;height:6px;border-radius:50%;background:var(--brand)"></span><strong style="color:var(--text)">Probabilities.</strong> Logistic regression's sigmoid + cross-entropy is differentiable everywhere and outputs calibrated probabilities.</li>
+        <li style="position:relative;padding-left:20px;font-size:.9rem;color:var(--text-muted)"><span style="position:absolute;left:2px;top:9px;width:6px;height:6px;border-radius:50%;background:var(--brand)"></span><strong style="color:var(--text)">Layers on layers.</strong> Chain rule gives gradients through arbitrary compositions — that's backpropagation, and gradient descent is the loop around it.</li>
+        <li style="position:relative;padding-left:20px;font-size:.9rem;color:var(--text-muted)"><span style="position:absolute;left:2px;top:9px;width:6px;height:6px;border-radius:50%;background:var(--brand)"></span><strong style="color:var(--text)">Flavors &amp; tricks.</strong> Batch, SGD and mini-batch work the same for any loss; momentum and adaptive methods plug in without changing the model.</li>
+      </ul>
+      <div class="callout" style="margin-top:20px;font-size:.86rem">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.5 6.5L21 11l-6.5 2.5L12 20l-2.5-6.5L3 11l6.5-2.5z"/></svg>
+        <p><strong>One caveat:</strong> the perceptron is <em>not</em> minimising the perceptron loss globally — it stops as soon as every point is on the correct side, at the first separating line it stumbles upon. Gradient descent keeps going until the gradient vanishes, so the loss keeps shrinking.</p>
+      </div>
+    </article>
+  </div>
+</section>
+
+<section class="section" id="cheatsheet">
+  <div class="section-head reveal">
+    <div class="kicker">09 · Cheat sheet</div>
+    <h2>Everything, on one card</h2>
+    <p>If you can explain each tile below in your own words, you own the algorithm.</p>
+  </div>
+  <div class="bento">
+    <div class="b span-4 reveal">
+      <div class="k">Objective</div>
+      <h4>Find the lowest point</h4>
+      <div class="big-math">\[ L(\theta) = \frac{1}{N}\sum_{i=1}^{N}\ell\bigl(f_\theta(x_i),y_i\bigr) \]</div>
+      <p>Parameters \(\theta\) are coordinates; loss \(L(\theta)\) is altitude.</p>
+    </div>
+    <div class="b span-4 reveal" style="--d:80ms">
+      <div class="k">Direction</div>
+      <h4>The gradient points uphill</h4>
+      <div class="big-math">\[ \nabla L = \left(\tfrac{\partial L}{\partial \theta_1},\dots,\tfrac{\partial L}{\partial \theta_d}\right) \]</div>
+      <p>It is perpendicular to the contour lines. Steepest descent is \(-\nabla L\).</p>
+    </div>
+    <div class="b span-4 reveal" style="--d:160ms">
+      <div class="k">Update</div>
+      <h4>Step against it, scaled by η</h4>
+      <div class="big-math">\[ \theta \leftarrow \theta - \eta\nabla L(\theta) \]</div>
+      <p>\(\eta\) too small: crawls. \(\eta\) too large: overshoots and diverges.</p>
+    </div>
+    <div class="b span-7 reveal" style="--d:80ms">
+      <div class="k">Check yourself</div>
+      <h4>You can now explain…</h4>
+      <ul class="checklist" style="margin-top:14px">
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span>Why the update uses \(-\eta\nabla L\), not \(+\eta\nabla L\)</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span>What the learning rate controls — and how it can diverge</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span>Vanilla vs batch: same update, different gradient source</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span>Why stochastic and mini-batch gradients are noisy</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span>What momentum fixes on an ill-conditioned valley</span></li>
+        <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span>How the perceptron rule is SGD on the perceptron loss</span></li>
+      </ul>
+    </div>
+    <div class="b span-5 b-accent reveal" style="--d:160ms">
+      <div class="k">Next</div>
+      <h4>Where the gradient came from</h4>
+      <p style="margin-bottom:16px">The perceptron learns from its mistakes with a hard step and no calculus. See how that simpler rule works, why it is guaranteed to stop on separable data — and where it breaks.</p>
+      <a class="btn btn-primary btn-sm" href="perceptron-learning-algorithm.html">Explore the Perceptron
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="foot">
+    <a class="brand" href="#top"><span class="brand-orb" aria-hidden="true"></span><span>Maths for ML</span></a>
+    <div class="foot-links">
+      <a href="perceptron-learning-algorithm.html">← Perceptron</a>
+      <a href="#top" class="to-top">Back to top
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>
+      </a>
+    </div>
+    <span>Interactive deep dive</span>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+const root = document.documentElement;
+const REDUCED = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+const FLAVOR_COLORS = { vanilla:'#10b981', batch:'#06b6d4', sgd:'#f43f5e', mini:'#f59e0b' };
+const FLAVOR_NAMES = { vanilla:'Vanilla', batch:'Batch', sgd:'Stochastic', mini:'Mini-batch' };
+const FLAVOR_NOTES = {
+  vanilla: '<strong>Vanilla:</strong> one exact gradient of the landscape per step. No sampling, no noise — the textbook update.',
+  batch: '<strong>Batch:</strong> gradient averaged over all 64 samples before each step. Deterministic, but every update costs a full pass over the data.',
+  sgd: '<strong>Stochastic (SGD):</strong> one randomly drawn sample per step. Noisy and jittery — but many cheap updates per second.',
+  mini: '<strong>Mini-batch:</strong> average of B random samples per step. Noise shrinks like 1/√B while updates stay cheap.'
+};
+
+/* ================= theme ================= */
+function initTheme(){
+  const toggle = document.getElementById('themeToggle');
+  if (!toggle) return;
+  toggle.addEventListener('click', function(){
+    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('ml-theme', next); } catch(e){}
+    window.dispatchEvent(new CustomEvent('themechange'));
+  });
+}
+function readPalette(){
+  const cs = getComputedStyle(root);
+  const v = function(n){ return cs.getPropertyValue(n).trim(); };
+  const dark = root.getAttribute('data-theme') === 'dark';
+  return {
+    dark: dark,
+    brand: v('--brand') || '#059669',
+    brand2: v('--brand-2') || '#0891b2',
+    accent: v('--accent') || '#f59e0b',
+    pos: v('--pos') || '#10b981',
+    neg: v('--neg') || '#f43f5e',
+    text: v('--text') || '#06201c',
+    muted: v('--text-muted') || '#46605c',
+    grid: dark ? 'rgba(148,200,190,.10)' : 'rgba(6,42,38,.07)',
+    axis: dark ? 'rgba(148,200,190,.3)' : 'rgba(6,42,38,.22)',
+    surface: v('--surface-2') || '#ffffff',
+    track: v('--track') || 'rgba(6,42,38,.08)',
+    chip: dark ? 'rgba(7,11,22,.88)' : 'rgba(255,255,255,.95)',
+    chipBorder: dark ? 'rgba(148,163,184,.22)' : 'rgba(6,42,38,.12)'
+  };
+}
+
+/* ================= helpers ================= */
+function makeRng(seed){
+  let a = (seed >>> 0) || 1;
+  return function(){
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function makeGauss(rng){
+  let spare = null;
+  return function(){
+    if (spare !== null){ const s = spare; spare = null; return s; }
+    let u = 0, v = 0, s = 0;
+    do { u = rng() * 2 - 1; v = rng() * 2 - 1; s = u * u + v * v; } while (s >= 1 || s === 0);
+    const m = Math.sqrt(-2 * Math.log(s) / s);
+    spare = v * m;
+    return u * m;
+  };
+}
+function fnum(v, d){
+  if (d === undefined) d = 2;
+  if (!isFinite(v)) return '∞';
+  const s = Math.abs(v) < 0.5 * Math.pow(10, -d) ? (0).toFixed(d) : v.toFixed(d);
+  return s;
+}
+function roundRect(ctx, x, y, w, h, r){
+  ctx.beginPath();
+  ctx.moveTo(x + r, y);
+  ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r);
+  ctx.closePath();
+}
+function arrow(ctx, x1, y1, x2, y2, color, width, head){
+  const ang = Math.atan2(y2 - y1, x2 - x1);
+  ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width; ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2 - Math.cos(ang) * head * 0.55, y2 - Math.sin(ang) * head * 0.55);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x2, y2);
+  ctx.lineTo(x2 - Math.cos(ang - 0.48) * head, y2 - Math.sin(ang - 0.48) * head);
+  ctx.lineTo(x2 - Math.cos(ang + 0.48) * head, y2 - Math.sin(ang + 0.48) * head);
+  ctx.closePath(); ctx.fill();
+}
+function fillRange(el){
+  const min = parseFloat(el.min), max = parseFloat(el.max), val = parseFloat(el.value);
+  const pct = max > min ? ((val - min) / (max - min)) * 100 : 0;
+  el.style.setProperty('--fill', Math.max(0, Math.min(100, pct)) + '%');
+}
+function watchVisible(el, cb){
+  if (!('IntersectionObserver' in window)){ cb(true); return; }
+  const io = new IntersectionObserver(function(entries){
+    for (let i = 0; i < entries.length; i++) cb(entries[i].isIntersecting);
+  }, { rootMargin: '120px 0px' });
+  io.observe(el);
+}
+function getDpr(){ return Math.min(window.devicePixelRatio || 1, 2); }
+
+/* ================= landscapes & noise ================= */
+const LANDSCAPES = {
+  bowl: {
+    L: function(x, y){ return 0.5 * (0.5 * x * x + y * y); },
+    grad: function(x, y){ return [0.5 * x, y]; },
+    start: [-2.0, 1.3], Lmax: 3.5, mins: [[0, 0]]
+  },
+  valley: {
+    L: function(x, y){ return 0.5 * (0.06 * x * x + 2 * y * y); },
+    grad: function(x, y){ return [0.06 * x, 2 * y]; },
+    start: [-2.2, 1.2], Lmax: 3.6, mins: [[0, 0]]
+  },
+  wells: {
+    L: function(x, y){ return 0.2 * Math.pow(x * x - 1, 2) + 0.45 * y * y; },
+    grad: function(x, y){ return [0.8 * x * (x * x - 1), 0.9 * y]; },
+    start: [-2.0, 1.15], Lmax: 8.2, mins: [[-1, 0], [1, 0]]
+  }
+};
+const NOISE_N = 64;
+const NOISE_AMP = 0.30;
+
+function makeNoiseBank(seed){
+  const rng = makeRng(seed || 7);
+  const gauss = makeGauss(rng);
+  const bank = [];
+  let mx = 0, my = 0;
+  for (let i = 0; i < NOISE_N; i++){
+    const zx = gauss(), zy = gauss();
+    bank.push([zx, zy]);
+    mx += zx; my += zy;
+  }
+  return { bank: bank, mean: [mx / NOISE_N, my / NOISE_N] };
+}
+function sampleNoise(bankObj, B, rngFn){
+  if (B >= NOISE_N) return bankObj.mean;
+  let sx = 0, sy = 0;
+  for (let k = 0; k < B; k++){
+    const idx = (rngFn() * NOISE_N) | 0;
+    const z = bankObj.bank[idx % NOISE_N];
+    sx += z[0]; sy += z[1];
+  }
+  return [sx / B, sy / B];
+}
+
+/* ================= contour map renderer ================= */
+const CMAP = [
+  [8, 18, 46], [29, 78, 216], [124, 58, 237], [217, 70, 239],
+  [251, 113, 133], [251, 146, 60], [253, 224, 71]
+];
+function cmapColor(t){
+  t = Math.max(0, Math.min(1, t));
+  const pos = t * (CMAP.length - 1);
+  const i = Math.min(CMAP.length - 2, Math.floor(pos));
+  const f = pos - i;
+  const a = CMAP[i], b = CMAP[i + 1];
+  return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+}
+const CONTOUR_FRACS = [0.012, 0.028, 0.055, 0.09, 0.14, 0.21, 0.3, 0.42, 0.56, 0.72, 0.9];
+
+function addContourSeg(path, e1, e2, i, j, v00, v10, v11, v01, level, cw, ch){
+  function edge(e){
+    let tx, ty;
+    if (e === 0){ const d = v10 - v00; tx = Math.abs(d) < 1e-12 ? 0.5 : (level - v00) / d; ty = 0; }
+    else if (e === 1){ const d = v11 - v10; tx = 1; ty = Math.abs(d) < 1e-12 ? 0.5 : (level - v10) / d; }
+    else if (e === 2){ const d = v11 - v01; tx = Math.abs(d) < 1e-12 ? 0.5 : (level - v01) / d; ty = 1; }
+    else { const d = v01 - v00; tx = 0; ty = Math.abs(d) < 1e-12 ? 0.5 : (level - v00) / d; }
+    tx = Math.max(0, Math.min(1, tx)); ty = Math.max(0, Math.min(1, ty));
+    return [(i + tx) * cw, (j + ty) * ch];
+  }
+  const a = edge(e1), b = edge(e2);
+  path.moveTo(a[0], a[1]); path.lineTo(b[0], b[1]);
+}
+
+function buildMap(land, key, W, H, scale, ox, oy, dpr){
+  // heatmap bitmap
+  const HW = 280;
+  const HH = Math.max(40, Math.round(280 * H / W));
+  const off = document.createElement('canvas');
+  off.width = HW; off.height = HH;
+  const octx = off.getContext('2d');
+  const img = octx.createImageData(HW, HH);
+  const data = img.data;
+  for (let j = 0; j < HH; j++){
+    const py = (j + 0.5) / HH * H;
+    const y = (oy - py) / scale;
+    for (let i = 0; i < HW; i++){
+      const px = (i + 0.5) / HW * W;
+      const x = (px - ox) / scale;
+      const L = land.L(x, y);
+      let t = L / land.Lmax;
+      if (!(t > 0)) t = 0; else if (t > 1) t = 1;
+      t = Math.pow(t, 0.72);
+      const c = cmapColor(t);
+      const o = (j * HW + i) * 4;
+      data[o] = c[0]; data[o + 1] = c[1]; data[o + 2] = c[2]; data[o + 3] = 255;
+    }
+  }
+  octx.putImageData(img, 0, 0);
+
+  // contour lines
+  const nx = 96;
+  const ny = Math.max(24, Math.round(96 * H / W));
+  const stride = nx + 1;
+  const vals = new Float32Array((nx + 1) * (ny + 1));
+  for (let j = 0; j <= ny; j++){
+    const py = j / ny * H;
+    const y = (oy - py) / scale;
+    for (let i = 0; i <= nx; i++){
+      const px = i / nx * W;
+      const x = (px - ox) / scale;
+      vals[j * stride + i] = land.L(x, y);
+    }
+  }
+  const cw = W / nx, ch = H / ny;
+  const path = new Path2D();
+  for (let li = 0; li < CONTOUR_FRACS.length; li++){
+    const level = land.Lmax * CONTOUR_FRACS[li];
+    for (let j = 0; j < ny; j++){
+      const row = j * stride;
+      for (let i = 0; i < nx; i++){
+        const v00 = vals[row + i], v10 = vals[row + i + 1];
+        const v01 = vals[row + stride + i], v11 = vals[row + stride + i + 1];
+        let bits = 0;
+        if (v00 > level) bits |= 1;
+        if (v10 > level) bits |= 2;
+        if (v11 > level) bits |= 4;
+        if (v01 > level) bits |= 8;
+        if (bits === 0 || bits === 15) continue;
+        switch (bits){
+          case 1: case 14: addContourSeg(path, 3, 0, i, j, v00, v10, v11, v01, level, cw, ch); break;
+          case 2: case 13: addContourSeg(path, 0, 1, i, j, v00, v10, v11, v01, level, cw, ch); break;
+          case 3: case 12: addContourSeg(path, 3, 1, i, j, v00, v10, v11, v01, level, cw, ch); break;
+          case 4: case 11: addContourSeg(path, 1, 2, i, j, v00, v10, v11, v01, level, cw, ch); break;
+          case 6: case 9: addContourSeg(path, 0, 2, i, j, v00, v10, v11, v01, level, cw, ch); break;
+          case 7: case 8: addContourSeg(path, 3, 2, i, j, v00, v10, v11, v01, level, cw, ch); break;
+          case 5:
+            addContourSeg(path, 3, 0, i, j, v00, v10, v11, v01, level, cw, ch);
+            addContourSeg(path, 1, 2, i, j, v00, v10, v11, v01, level, cw, ch);
+            break;
+          case 10:
+            addContourSeg(path, 0, 1, i, j, v00, v10, v11, v01, level, cw, ch);
+            addContourSeg(path, 3, 2, i, j, v00, v10, v11, v01, level, cw, ch);
+            break;
+        }
+      }
+    }
+  }
+  // pre-composite heatmap + contours once so each frame is a single drawImage
+  dpr = dpr || 1;
+  const base = document.createElement('canvas');
+  base.width = Math.max(1, Math.round(W * dpr));
+  base.height = Math.max(1, Math.round(H * dpr));
+  const bctx = base.getContext('2d');
+  bctx.imageSmoothingEnabled = true;
+  bctx.imageSmoothingQuality = 'high';
+  bctx.drawImage(off, 0, 0, base.width, base.height);
+  bctx.save();
+  bctx.scale(base.width / W, base.height / H);
+  bctx.lineJoin = 'round'; bctx.lineCap = 'round';
+  bctx.strokeStyle = 'rgba(7,11,22,.25)'; bctx.lineWidth = 2.2;
+  bctx.stroke(path);
+  bctx.strokeStyle = 'rgba(255,255,255,.27)'; bctx.lineWidth = 1;
+  bctx.stroke(path);
+  bctx.restore();
+  return { key: key, off: off, contours: path, base: base };
+}
+
+/* ================= gradient descent simulator ================= */
+class GDSim {
+  constructor(canvas, opts){
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.opts = Object.assign({
+      hero: false, interactive: false, land: 'bowl', flavor: 'vanilla',
+      eta: 0.35, B: 8, momentum: false, beta: 0.9, seed: 7,
+      onUpdate: null, onStatus: null, onPlayState: null
+    }, opts || {});
+    this.pal = readPalette();
+    this.landKey = this.opts.land;
+    this.land = LANDSCAPES[this.landKey] || LANDSCAPES.bowl;
+    this.flavor = this.opts.flavor;
+    this.eta = this.opts.eta;
+    this.B = this.opts.B;
+    this.momentum = !!this.opts.momentum;
+    this.beta = this.opts.beta;
+    this.noiseBank = makeNoiseBank(this.opts.seed);
+    this.startPoint = { x: this.land.start[0], y: this.land.start[1] };
+    this.theta = { x: this.startPoint.x, y: this.startPoint.y };
+    this.path = [];
+    this.steps = 0;
+    this.samples = 0;
+    this.velocity = { x: 0, y: 0 };
+    this.playing = false;
+    this.converged = false;
+    this.diverged = false;
+    this.anim = null;
+    this.lastStep = null;
+    this.width = 0; this.height = 0;
+    this.scale = 1; this.ox = 0; this.oy = 0;
+    this.cache = null;
+    this._nextStep = 0;
+    this._resetAt = 0;
+    this._rzPending = false;
+    this.visible = true;
+    this._dirty = true;
+    this.history = [];
+    this.cursor = 0;
+    this.userMode = false;
+    this._initHistory();
+    this._loop = this._loop.bind(this);
+    this.resize();
+    if (this.opts.interactive) this._bind();
+    window.addEventListener('resize', function(){ this._requestResize(); }.bind(this));
+    window.addEventListener('themechange', function(){ this.pal = readPalette(); this._dirty = true; }.bind(this));
+    watchVisible(canvas, function(v){
+      this.visible = v;
+      if (v){
+        this._dirty = true;
+        this._nextStep = performance.now() + 90;
+      }
+    }.bind(this));
+    if (this.opts.hero){
+      this.playing = !REDUCED;
+      this._nextStep = performance.now() + 500;
+    }
+    requestAnimationFrame(this._loop);
+  }
+
+  _requestResize(){
+    if (this._rzPending) return;
+    this._rzPending = true;
+    const self = this;
+    requestAnimationFrame(function(){ self._rzPending = false; self.resize(); });
+  }
+
+  sx(x){ return this.ox + x * this.scale; }
+  sy(y){ return this.oy - y * this.scale; }
+  wx(px){ return (px - this.ox) / this.scale; }
+  wy(py){ return (this.oy - py) / this.scale; }
+
+  resize(){
+    const r = this.canvas.getBoundingClientRect();
+    if (r.width < 10 || r.height < 10) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.width = r.width; this.height = r.height;
+    this.canvas.width = Math.round(r.width * dpr);
+    this.canvas.height = Math.round(r.height * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this.scale = Math.min(r.width / 5.2, r.height / 3.6);
+    this.ox = r.width / 2; this.oy = r.height / 2;
+    this.dpr = dpr;
+    this.cache = null;
+    this._dirty = true;
+  }
+
+  setPlaying(v){
+    if (this.playing === v) return;
+    this.playing = v;
+    this._dirty = true;
+    if (this.opts.onPlayState) this.opts.onPlayState(v);
+    if (!this.opts.hero && !this.converged && !this.diverged && this.steps > 0){
+      this.notifyStatus('info', v ? (this.momentum ? 'Momentum' : 'Descending') : 'Paused');
+    }
+  }
+  notifyUpdate(){ this._dirty = true; if (this.opts.onUpdate) this.opts.onUpdate(this); }
+  notifyStatus(kind, text){ if (this.opts.onStatus) this.opts.onStatus(kind, text); }
+
+  resetRun(){
+    this.theta.x = this.startPoint.x; this.theta.y = this.startPoint.y;
+    this.path = [];
+    this.steps = 0; this.samples = 0;
+    this.velocity.x = 0; this.velocity.y = 0;
+    this.anim = null;
+    this.lastStep = null;
+    this.converged = false;
+    this.diverged = false;
+    this._resetAt = 0;
+    this._initHistory();
+    this.setPlaying(false);
+    if (!this.opts.hero) this.notifyStatus('ready', 'Ready');
+    this.notifyUpdate();
+  }
+
+  _initHistory(){
+    this.history = [{
+      theta: { x: this.startPoint.x, y: this.startPoint.y },
+      velocity: { x: 0, y: 0 },
+      steps: 0, samples: 0, lastStep: null,
+      converged: false, diverged: false
+    }];
+    this.cursor = 0;
+  }
+
+  applySnapshot(idx, fromPlay){
+    idx = Math.max(0, Math.min(this.history.length - 1, idx));
+    const s = this.history[idx];
+    this.anim = null;
+    this.cursor = idx;
+    this.theta.x = s.theta.x; this.theta.y = s.theta.y;
+    this.velocity.x = s.velocity.x; this.velocity.y = s.velocity.y;
+    this.steps = s.steps; this.samples = s.samples;
+    this.lastStep = s.lastStep;
+    this.converged = s.converged;
+    this.diverged = s.diverged;
+    this.path = [];
+    for (let i = 1; i <= idx; i++) this.path.push({ x: this.history[i].theta.x, y: this.history[i].theta.y });
+    this._dirty = true;
+    if (!fromPlay){
+      if (this.converged) this.notifyStatus('ok', 'Converged');
+      else if (this.diverged) this.notifyStatus('bad', 'Diverged');
+      else if (idx === 0) this.notifyStatus('ready', 'Ready');
+      else this.notifyStatus('info', 'Reviewing');
+    }
+    this.notifyUpdate();
+  }
+  canPrev(){ return this.cursor > 0; }
+  canNext(){
+    if (this.cursor < this.history.length - 1) return true;
+    return !this.converged && !this.diverged && this.steps < 600;
+  }
+  goTo(idx){
+    this.setPlaying(false); this.userMode = true; this._resetAt = 0;
+    idx = Math.max(0, Math.min(this.history.length - 1, idx));
+    this.applySnapshot(idx, false);
+  }
+  prevStep(){
+    this.setPlaying(false); this.userMode = true; this._resetAt = 0;
+    if (this.cursor > 0) this.applySnapshot(this.cursor - 1, false);
+  }
+  nextStep(){
+    this.setPlaying(false); this.userMode = true; this._resetAt = 0;
+    if (this.anim){ this.applySnapshot(this.cursor, false); return; }
+    if (this.cursor < this.history.length - 1) this.applySnapshot(this.cursor + 1, false);
+    else if (!this.converged && !this.diverged && this.steps < 600) this.update();
+  }
+
+  setStart(x, y){
+    const halfX = this.width / (2 * this.scale), halfY = this.height / (2 * this.scale);
+    const m = 0.93;
+    this.startPoint.x = Math.max(-halfX * m, Math.min(halfX * m, x));
+    this.startPoint.y = Math.max(-halfY * m, Math.min(halfY * m, y));
+    this.resetRun();
+  }
+
+  setLandscape(key){
+    if (!LANDSCAPES[key]) return;
+    this.landKey = key; this.land = LANDSCAPES[key];
+    this.startPoint.x = this.land.start[0]; this.startPoint.y = this.land.start[1];
+    this.cache = null;
+    this.resetRun();
+  }
+
+  setFlavor(key){
+    if (!FLAVOR_COLORS[key]) return;
+    this.flavor = key;
+    this.resetRun();
+  }
+
+  update(){
+    const self = this;
+    if (this.anim) return;
+    const x0 = this.theta.x, y0 = this.theta.y;
+    const g = this.land.grad(x0, y0);
+    const trueMag = Math.hypot(g[0], g[1]);
+    if (trueMag < 0.015){
+      this.converged = true;
+      this.setPlaying(false);
+      this.notifyStatus('ok', 'Converged');
+      this.notifyUpdate();
+      return false;
+    }
+    let gx = g[0], gy = g[1];
+    if (this.flavor !== 'vanilla'){
+      let n;
+      if (this.flavor === 'batch') n = this.noiseBank.mean;
+      else if (this.flavor === 'sgd') n = sampleNoise(this.noiseBank, 1, Math.random);
+      else n = sampleNoise(this.noiseBank, this.B, Math.random);
+      gx = g[0] + NOISE_AMP * trueMag * n[0];
+      gy = g[1] + NOISE_AMP * trueMag * n[1];
+    }
+    let ex, ey;
+    if (this.momentum){
+      this.velocity.x = this.beta * this.velocity.x + gx;
+      this.velocity.y = this.beta * this.velocity.y + gy;
+      ex = this.velocity.x; ey = this.velocity.y;
+    } else {
+      ex = gx; ey = gy;
+    }
+    let x1 = x0 - this.eta * ex;
+    let y1 = y0 - this.eta * ey;
+    const wentWild = !isFinite(x1) || !isFinite(y1) || Math.abs(x1) > 9 || Math.abs(y1) > 9 ||
+      (isFinite(x1) && isFinite(y1) && this.land.L(x1, y1) > 250);
+    if (!isFinite(x1)) x1 = 9 * Math.sign(-ex || 1);
+    if (!isFinite(y1)) y1 = 9 * Math.sign(-ey || 1);
+    x1 = Math.max(-9, Math.min(9, x1));
+    y1 = Math.max(-9, Math.min(9, y1));
+
+    const cost = (this.flavor === 'sgd') ? 1 : (this.flavor === 'mini') ? this.B : NOISE_N;
+    this.samples += cost;
+    this.steps++;
+    const now = performance.now();
+    const cadence = this._cadence();
+    const dur = this.opts.hero ? 235 : Math.max(100, Math.round(cadence * 0.62));
+    this.anim = {
+      from: { x: x0, y: y0 }, to: { x: x1, y: y1 },
+      start: now, dur: dur, wentWild: wentWild
+    };
+    this.lastStep = {
+      from: { x: x0, y: y0 }, to: { x: x1, y: y1 },
+      used: { x: gx, y: gy }, eff: { x: ex, y: ey },
+      eta: this.eta, momentum: this.momentum
+    };
+    const gNext = this.land.grad(x1, y1);
+    const magNext = Math.hypot(gNext[0], gNext[1]);
+    const Lnext = this.land.L(x1, y1);
+    const divNext = wentWild || !isFinite(x1) || !isFinite(y1) || !isFinite(Lnext) ||
+      Math.hypot(x1, y1) > 6.5 || Lnext > 120;
+    const convNext = !divNext && magNext < 0.015;
+    this.history.push({
+      theta: { x: x1, y: y1 },
+      velocity: { x: this.velocity.x, y: this.velocity.y },
+      steps: this.steps, samples: this.samples,
+      lastStep: this.lastStep,
+      converged: convNext, diverged: divNext
+    });
+    this.cursor = this.history.length - 1;
+    this.notifyStatus('info', this.momentum ? 'Momentum' : 'Descending');
+    this.notifyUpdate();
+    return true;
+  }
+
+  _cadence(){
+    if (this.opts.hero) return 290;
+    if (this.flavor === 'sgd') return 190;
+    if (this.flavor === 'mini') return 250;
+    return 420;
+  }
+
+  tag(text, x, y, color){
+    const ctx = this.ctx, W = this.width, H = this.height;
+    ctx.save();
+    ctx.font = '700 11px Inter, system-ui, sans-serif';
+    const tw = ctx.measureText(text).width;
+    const w = tw + 14, h = 21;
+    const bx = Math.max(6, Math.min(W - w - 6, x));
+    const by = Math.max(6, Math.min(H - h - 6, y));
+    ctx.fillStyle = 'rgba(7,11,22,.82)';
+    ctx.strokeStyle = 'rgba(255,255,255,.18)';
+    ctx.lineWidth = 1;
+    roundRect(ctx, bx, by, w, h, 7);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = color; ctx.textBaseline = 'middle';
+    ctx.fillText(text, bx + 7, by + h / 2 + 0.5);
+    ctx.restore();
+  }
+
+  draw(now){
+    const ctx = this.ctx, W = this.width, H = this.height, land = this.land;
+    if (!W || !H) return;
+    ctx.clearRect(0, 0, W, H);
+    const dpr = getDpr();
+    const key = this.landKey + '|' + W + 'x' + H + '@' + dpr;
+    if (!this.cache || this.cache.key !== key){
+      this.cache = buildMap(land, key, W, H, this.scale, this.ox, this.oy, dpr);
+    }
+    ctx.drawImage(this.cache.base, 0, 0, W, H);
+
+    // minima markers
+    const mins = land.mins || [];
+    for (let i = 0; i < mins.length; i++){
+      const px = this.sx(mins[i][0]), py = this.sy(mins[i][1]);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,.92)';
+      ctx.beginPath(); ctx.arc(px, py, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
+    const animating = !!this.anim;
+    const cur = { x: this.theta.x, y: this.theta.y };
+    const pts = [{ x: this.startPoint.x, y: this.startPoint.y }];
+    for (let i = 0; i < this.path.length; i++) pts.push(this.path[i]);
+
+    // trail
+    if (pts.length > 1 || animating){
+      ctx.save();
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(this.sx(pts[0].x), this.sy(pts[0].y));
+      for (let i = 1; i < pts.length; i++) ctx.lineTo(this.sx(pts[i].x), this.sy(pts[i].y));
+      if (animating) ctx.lineTo(this.sx(cur.x), this.sy(cur.y));
+      const fc = FLAVOR_COLORS[this.flavor] || '#10b981';
+      ctx.strokeStyle = 'rgba(7,11,22,.42)'; ctx.lineWidth = 6; ctx.stroke();
+      ctx.save();
+      ctx.shadowColor = fc; ctx.shadowBlur = 12;
+      ctx.strokeStyle = fc; ctx.globalAlpha = 0.5; ctx.lineWidth = 5; ctx.stroke();
+      ctx.restore();
+      ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.restore();
+      // start marker
+      const sx0 = this.sx(this.startPoint.x), sy0 = this.sy(this.startPoint.y);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(sx0, sy0, 4, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+
+    const showTags = !this.opts.hero && W >= 480;
+
+    // last step arrows
+    const ls = this.lastStep;
+    if (ls && !this.diverged && pts.length + (animating ? 1 : 0) > 1){
+      const A = { x: this.sx(ls.from.x), y: this.sy(ls.from.y) };
+      const B = { x: this.sx(ls.to.x), y: this.sy(ls.to.y) };
+      const etaS = ls.eta * this.scale;
+      let gpx = ls.used.x * etaS, gpy = -ls.used.y * etaS;
+      let gl = Math.hypot(gpx, gpy);
+      const capPx = Math.max(70, Math.min(150, W * 0.17));
+      if (gl > capPx){ gpx *= capPx / gl; gpy *= capPx / gl; gl = capPx; }
+      if (gl > 3){
+        ctx.save();
+        ctx.shadowColor = '#fb7185'; ctx.shadowBlur = 8;
+        arrow(ctx, A.x, A.y, A.x + gpx, A.y + gpy, '#fb7185', 2.4, 10);
+        ctx.restore();
+        if (showTags) this.tag('∇L', A.x + gpx - 10, A.y + gpy - 31, '#fda4af');
+      }
+      const dl = Math.hypot(B.x - A.x, B.y - A.y);
+      if (dl > 3){
+        ctx.save();
+        ctx.shadowColor = '#fbbf24'; ctx.shadowBlur = 9;
+        arrow(ctx, A.x, A.y, B.x, B.y, '#fbbf24', 2.7, 11);
+        ctx.restore();
+        if (showTags) this.tag('step', B.x + 10, B.y + 8, '#fde68a');
+      }
+    }
+
+    // current point
+    if (!this.diverged){
+      const cx = this.sx(cur.x), cy = this.sy(cur.y);
+      const fc = FLAVOR_COLORS[this.flavor] || '#10b981';
+      ctx.save();
+      if (animating || this.playing){
+        const t = (now % 1100) / 1100;
+        ctx.beginPath(); ctx.arc(cx, cy, 9 + t * 14, 0, Math.PI * 2);
+        ctx.strokeStyle = fc; ctx.globalAlpha = (1 - t) * 0.55; ctx.lineWidth = 2; ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+      ctx.shadowColor = fc; ctx.shadowBlur = 16;
+      ctx.beginPath(); ctx.arc(cx, cy, 8.5, 0, Math.PI * 2); ctx.fillStyle = fc; ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
+      ctx.restore();
+      if (showTags) this.tag('θ', cx + 12, cy - 32, '#f8fafc');
+    }
+
+    if (this.diverged && !this.opts.hero){
+      const text = 'Diverged — press Reset or click the map';
+      ctx.save();
+      ctx.font = '700 12.5px Inter, system-ui, sans-serif';
+      const tw = ctx.measureText(text).width;
+      const w = tw + 28, h = 36;
+      const bx = (W - w) / 2, by = (H - h) / 2;
+      ctx.fillStyle = 'rgba(7,11,22,.88)';
+      ctx.strokeStyle = 'rgba(251,113,133,.6)';
+      ctx.lineWidth = 1;
+      roundRect(ctx, bx, by, w, h, 12);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fda4af'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(text, W / 2, H / 2 + 1);
+      ctx.restore();
+    }
+  }
+
+  _loop(now){
+    if (!this.visible){
+      requestAnimationFrame(this._loop);
+      return;
+    }
+    let active = this.playing;
+    if (this.anim){
+      active = true;
+      this._dirty = true;
+      const a = this.anim;
+      const t = Math.min(1, (now - a.start) / a.dur);
+      const e = 1 - Math.pow(1 - t, 3);
+      this.theta.x = a.from.x + (a.to.x - a.from.x) * e;
+      this.theta.y = a.from.y + (a.to.y - a.from.y) * e;
+      if (t >= 1){
+        this.theta.x = a.to.x; this.theta.y = a.to.y;
+        this.path.push({ x: a.to.x, y: a.to.y });
+        this.anim = null;
+        const x = this.theta.x, y = this.theta.y;
+        const g = this.land.grad(x, y);
+        const mag = Math.hypot(g[0], g[1]);
+        const Lval = this.land.L(x, y);
+        if (a.wentWild || !isFinite(x) || !isFinite(y) || !isFinite(Lval) ||
+            Math.hypot(x, y) > 6.5 || Lval > 120){
+          this.diverged = true;
+          this.setPlaying(false);
+          if (!this.opts.hero) this.notifyStatus('bad', 'Diverged');
+        } else if (mag < 0.015){
+          this.converged = true;
+          this.setPlaying(false);
+          if (!this.opts.hero) this.notifyStatus('ok', 'Converged');
+          if (this.opts.hero) this._resetAt = now + 1700;
+        } else if (!this.opts.hero){
+          this.notifyStatus('info', this.momentum ? 'Momentum' : 'Descending');
+        }
+        if (this.history[this.cursor]){
+          this.history[this.cursor].converged = this.converged;
+          this.history[this.cursor].diverged = this.diverged;
+        }
+        this.notifyUpdate();
+      }
+    }
+
+    if (this.playing && !this.anim){
+      if (now >= this._nextStep){
+        if (this.cursor < this.history.length - 1){
+          this.applySnapshot(this.cursor + 1, true);
+          if (this.converged || this.diverged) this.setPlaying(false);
+          this._nextStep = now + this._cadence();
+        } else if (!this.converged && !this.diverged){
+          this.update();
+          this._nextStep = now + this._cadence();
+        } else {
+          this.setPlaying(false);
+        }
+      }
+    }
+
+    if (this.opts.hero && !this.userMode){
+      if ((this.converged && this._resetAt && now >= this._resetAt) ||
+          (!this.converged && this.steps >= 46)){
+        this.resetRun();
+        this.setPlaying(!REDUCED);
+        this._nextStep = now + 460;
+      }
+    }
+
+    if (active || this._dirty){
+      this.draw(now);
+      this._dirty = false;
+    }
+    requestAnimationFrame(this._loop);
+  }
+
+  _bind(){
+    const self = this, c = this.canvas;
+    let dragging = false;
+    function worldPos(e){
+      const r = c.getBoundingClientRect();
+      return { x: self.wx(e.clientX - r.left), y: self.wy(e.clientY - r.top) };
+    }
+    c.addEventListener('pointerdown', function(e){
+      dragging = true;
+      c.classList.add('grabbing');
+      try { c.setPointerCapture(e.pointerId); } catch(err){}
+      const p = worldPos(e);
+      self.setStart(p.x, p.y);
+      e.preventDefault();
+    });
+    c.addEventListener('pointermove', function(e){
+      if (!dragging) return;
+      const p = worldPos(e);
+      self.setStart(p.x, p.y);
+    });
+    function end(e){
+      if (!dragging) return;
+      dragging = false;
+      c.classList.remove('grabbing');
+      try { c.releasePointerCapture(e.pointerId); } catch(err){}
+    }
+    c.addEventListener('pointerup', end);
+    c.addEventListener('pointercancel', end);
+  }
+}
+
+/* ================= lab wiring ================= */
+function initLab(){
+  const canvas = document.getElementById('labCanvas');
+  if (!canvas) return;
+  const gSteps = document.getElementById('gSteps');
+  const gSamples = document.getElementById('gSamples');
+  const gStatus = document.getElementById('gStatus');
+  const gTheta = document.getElementById('gTheta');
+  const gLoss = document.getElementById('gLoss');
+  const gGrad = document.getElementById('gGrad');
+  const gEq = document.getElementById('gEq');
+  const gEqLbl = document.getElementById('gEqLbl');
+  const gPlayBtn = document.getElementById('gPlayBtn');
+  const gPlayText = document.getElementById('gPlayText');
+  const gPlayIcon = document.getElementById('gPlayIcon');
+  const gStepBtn = document.getElementById('gStepBtn');
+  const gPrevBtn = document.getElementById('gPrevBtn');
+  const gResetBtn = document.getElementById('gResetBtn');
+  const gScrub = document.getElementById('gScrub');
+  const gPos = document.getElementById('gPos');
+  const gMax = document.getElementById('gMax');
+  const gEta = document.getElementById('gEta');
+  const gEtaVal = document.getElementById('gEtaVal');
+  const gBatch = document.getElementById('gBatch');
+  const gBatchVal = document.getElementById('gBatchVal');
+  const batchWrap = document.getElementById('batchWrap');
+  const gMom = document.getElementById('gMom');
+  const flavorNote = document.getElementById('flavorNote');
+
+  function setStatus(kind, text){
+    gStatus.textContent = text;
+    gStatus.className = 'status-pill' + (kind === 'ok' ? ' ok' : kind === 'warn' ? ' warn' : kind === 'bad' ? ' bad' : '');
+  }
+  function setPlayUI(playing){
+    gPlayText.textContent = playing ? 'Pause' : 'Play';
+    gPlayIcon.innerHTML = playing
+      ? '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>'
+      : '<path d="M8 5v14l11-7z"/>';
+  }
+  function setFlavorUI(key){
+    document.querySelectorAll('[data-flavor]').forEach(function(b){
+      b.classList.toggle('active', b.dataset.flavor === key);
+    });
+    flavorNote.innerHTML = FLAVOR_NOTES[key] || '';
+    const isMini = key === 'mini';
+    gBatch.disabled = !isMini;
+    batchWrap.classList.toggle('ctrl-dim', !isMini);
+  }
+  function renderUpdate(sim){
+    gSteps.textContent = sim.steps;
+    gSamples.textContent = sim.samples.toLocaleString('en-US');
+    const dest = sim.anim ? sim.anim.to : sim.theta;
+    const tx = dest.x, ty = dest.y;
+    gTheta.textContent = '(' + fnum(tx) + ', ' + fnum(ty) + ')';
+    const L = sim.land.L(tx, ty);
+    gLoss.textContent = isFinite(L) ? fnum(L, 3) : '∞';
+    const gg = sim.land.grad(tx, ty);
+    gGrad.textContent = isFinite(gg[0]) && isFinite(gg[1]) ? fnum(Math.hypot(gg[0], gg[1]), 3) : '∞';
+
+    const ls = sim.lastStep;
+    if (ls){
+      gEqLbl.textContent = ls.momentum ? 'Last update · with momentum' : 'Last update';
+      const x0 = fnum(ls.from.x), y0 = fnum(ls.from.y);
+      const x1 = fnum(ls.to.x), y1 = fnum(ls.to.y);
+      const eta = fnum(ls.eta, 2);
+      const ex = fnum(ls.eff.x), ey = fnum(ls.eff.y);
+      const tex = '\\theta \\leftarrow (' + x0 + ',\\,' + y0 + ') - ' + eta + '\\,(' + ex + ',\\,' + ey + ') = (' + x1 + ',\\,' + y1 + ')';
+      const plain = 'θ ← (' + x0 + ', ' + y0 + ') − ' + eta + '·(' + ex + ', ' + ey + ') = (' + x1 + ', ' + y1 + ')';
+      if (window.katex){
+        try { katex.render(tex, gEq, { throwOnError: false }); }
+        catch(err){ gEq.textContent = plain; }
+      } else {
+        gEq.textContent = plain;
+      }
+    } else if (sim.converged){
+      gEqLbl.textContent = 'Converged';
+      gEq.textContent = 'Gradient ≈ 0 — every direction is uphill. This is a (local) minimum.';
+    } else {
+      gEqLbl.textContent = 'Last update';
+      gEq.textContent = 'No step yet — press Play or Step, or drag on the map.';
+    }
+    const max = sim.history.length - 1;
+    gPos.textContent = sim.cursor;
+    gMax.textContent = max;
+    gScrub.max = String(max);
+    gScrub.value = String(sim.cursor);
+    gScrub.disabled = max === 0;
+    fillRange(gScrub);
+    gPrevBtn.disabled = !sim.canPrev();
+    gStepBtn.disabled = !sim.canNext();
+  }
+
+  const sim = new GDSim(canvas, {
+    interactive: true, land: 'bowl', flavor: 'vanilla', eta: 0.35, B: 8, seed: 17,
+    onUpdate: renderUpdate, onStatus: setStatus, onPlayState: setPlayUI
+  });
+
+  gPlayBtn.addEventListener('click', function(){
+    if (sim.playing){ sim.setPlaying(false); return; }
+    if (sim.converged || sim.diverged) sim.resetRun();
+    sim._nextStep = performance.now() + 10;
+    sim.setPlaying(true);
+  });
+  gPrevBtn.addEventListener('click', function(){ sim.prevStep(); });
+  gStepBtn.addEventListener('click', function(){ sim.nextStep(); });
+  gScrub.addEventListener('input', function(){
+    const idx = parseInt(gScrub.value, 10);
+    if (isFinite(idx)) sim.goTo(idx);
+  });
+  gResetBtn.addEventListener('click', function(){ sim.resetRun(); });
+
+  document.querySelectorAll('[data-flavor]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      const key = btn.dataset.flavor;
+      setFlavorUI(key);
+      sim.setFlavor(key);
+    });
+  });
+  document.querySelectorAll('[data-landscape]').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('[data-landscape]').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      sim.setLandscape(btn.dataset.landscape);
+    });
+  });
+  gEta.addEventListener('input', function(){
+    const val = parseFloat(gEta.value);
+    sim.eta = val;
+    sim.velocity.x = 0; sim.velocity.y = 0;
+    if (sim.cursor < sim.history.length - 1) sim.history.length = sim.cursor + 1;
+    const snap = sim.history[sim.cursor];
+    if (snap) snap.velocity = { x: 0, y: 0 };
+    gEtaVal.textContent = val.toFixed(2);
+    fillRange(gEta);
+    sim.notifyUpdate();
+  });
+  gBatch.addEventListener('input', function(){
+    const val = parseInt(gBatch.value, 10);
+    sim.B = val;
+    if (sim.cursor < sim.history.length - 1) sim.history.length = sim.cursor + 1;
+    gBatchVal.textContent = String(val);
+    fillRange(gBatch);
+    sim.notifyUpdate();
+  });
+  gMom.addEventListener('click', function(){
+    const on = gMom.getAttribute('aria-checked') !== 'true';
+    gMom.setAttribute('aria-checked', on ? 'true' : 'false');
+    sim.momentum = on;
+    sim.resetRun();
+  });
+  fillRange(gEta);
+  fillRange(gBatch);
+  setFlavorUI('vanilla');
+  renderUpdate(sim);
+}
+
+/* ================= shared map paint ================= */
+function paintMap(ctx, cache, W, H){
+  ctx.drawImage(cache.base, 0, 0, W, H);
+}
+
+/* ================= flavor race ================= */
+function initRace(){
+  const canvas = document.getElementById('raceCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const land = LANDSCAPES.bowl;
+  const bank = makeNoiseBank(23);
+  const KEYS = ['vanilla', 'batch', 'sgd', 'mini'];
+  const MINI_B = 8, ETA = 0.32, TICK = 430, MAX_STEPS = 70, ANIM_MS = 300;
+  const start = { x: -2.05, y: 1.25 };
+  let W = 0, H = 0, scale = 1, ox = 0, oy = 0, cache = null;
+  let frames = [];
+  let cur = 0;
+  let playing = false;
+  let tickAt = 0;
+  let animStart = 0;
+  let dirty = true;
+  let visible = true;
+  const rcPrev = document.getElementById('rcPrev');
+  const rcNext = document.getElementById('rcNext');
+  const rcPlay = document.getElementById('rcPlay');
+  const rcPlayIcon = document.getElementById('rcPlayIcon');
+  const rcReset = document.getElementById('rcReset');
+  const rcScrub = document.getElementById('rcScrub');
+  const rcPos = document.getElementById('rcPos');
+  const rcMax = document.getElementById('rcMax');
+  const chipText = {}, chipBox = {};
+  KEYS.forEach(function(k){
+    chipText[k] = document.querySelector('#rc-' + k + ' b');
+    chipBox[k] = document.getElementById('rc-' + k);
+  });
+  watchVisible(canvas, function(v){
+    visible = v;
+    if (v){
+      dirty = true;
+      if (playing) tickAt = performance.now() + 350;
+    }
+  });
+
+  function resize(){
+    const r = canvas.getBoundingClientRect();
+    if (r.width < 10 || r.height < 10) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = r.width; H = r.height;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    scale = Math.min(W / 5.2, H / 3.6);
+    ox = W / 2; oy = H / 2;
+    cache = null;
+    dirty = true;
+  }
+  function sx(x){ return ox + x * scale; }
+  function sy(y){ return oy - y * scale; }
+
+  function makeInitialFrame(){
+    return {
+      r: KEYS.map(function(k){ return { key: k, x: start.x, y: start.y, steps: 0, done: false }; })
+    };
+  }
+  function lastDone(){
+    if (!frames.length) return false;
+    const r = frames[frames.length - 1].r;
+    for (let i = 0; i < r.length; i++) if (!r[i].done) return false;
+    return true;
+  }
+  function generateNext(){
+    const prev = frames[frames.length - 1].r;
+    const nextR = prev.map(function(r){
+      const g = land.grad(r.x, r.y);
+      const mag = Math.hypot(g[0], g[1]);
+      if (r.done || mag < 0.02){
+        return { key: r.key, x: r.x, y: r.y, steps: r.steps, done: true };
+      }
+      let gx = g[0], gy = g[1];
+      if (r.key !== 'vanilla'){
+        let n;
+        if (r.key === 'batch') n = bank.mean;
+        else if (r.key === 'sgd') n = sampleNoise(bank, 1, Math.random);
+        else n = sampleNoise(bank, MINI_B, Math.random);
+        gx = g[0] + NOISE_AMP * mag * n[0];
+        gy = g[1] + NOISE_AMP * mag * n[1];
+      }
+      const x = r.x - ETA * gx, y = r.y - ETA * gy;
+      const steps = r.steps + 1;
+      const g2 = land.grad(x, y);
+      const done = Math.hypot(g2[0], g2[1]) < 0.02 || steps >= MAX_STEPS;
+      return { key: r.key, x: x, y: y, steps: steps, done: done };
+    });
+    frames.push({ r: nextR });
+  }
+
+  function syncUI(){
+    const max = frames.length - 1;
+    if (rcPos) rcPos.textContent = cur;
+    if (rcMax) rcMax.textContent = max;
+    if (rcScrub){
+      rcScrub.max = String(max);
+      rcScrub.value = String(cur);
+      rcScrub.disabled = max === 0;
+      fillRange(rcScrub);
+    }
+    if (rcPrev) rcPrev.disabled = cur <= 0;
+    if (rcNext) rcNext.disabled = cur >= max && lastDone();
+    if (rcPlay){
+      rcPlay.title = playing ? 'Pause' : 'Play';
+      rcPlay.setAttribute('aria-label', playing ? 'Pause race' : 'Play race');
+    }
+    if (rcPlayIcon){
+      rcPlayIcon.innerHTML = playing
+        ? '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>'
+        : '<path d="M8 5v14l11-7z"/>';
+    }
+    const fr = frames[cur];
+    if (fr){
+      for (let i = 0; i < fr.r.length; i++){
+        const r = fr.r[i];
+        if (chipText[r.key]) chipText[r.key].textContent = fnum(land.L(r.x, r.y), 3);
+        if (chipBox[r.key]) chipBox[r.key].classList.toggle('done', r.done);
+      }
+    }
+    dirty = true;
+  }
+  function setPlaying(v){
+    playing = v;
+    if (v) tickAt = performance.now() + 60;
+    syncUI();
+  }
+  function resetRace(autoplay){
+    frames = [makeInitialFrame()];
+    cur = 0;
+    animStart = 0;
+    playing = !!autoplay;
+    tickAt = performance.now() + (autoplay ? 500 : 0);
+    syncUI();
+  }
+  function advanceAuto(now){
+    if (cur < frames.length - 1){
+      cur++;
+      animStart = now;
+      if (cur >= frames.length - 1 && lastDone()) setPlaying(false);
+      else syncUI();
+    } else if (!lastDone()){
+      generateNext();
+      cur = frames.length - 1;
+      animStart = now;
+      if (lastDone()) setPlaying(false);
+      else syncUI();
+    } else {
+      setPlaying(false);
+    }
+  }
+
+  if (rcPrev) rcPrev.addEventListener('click', function(){
+    if (cur <= 0) return;
+    playing = false;
+    cur--;
+    animStart = 0;
+    syncUI();
+  });
+  if (rcNext) rcNext.addEventListener('click', function(){
+    playing = false;
+    if (cur < frames.length - 1){
+      cur++;
+      animStart = performance.now();
+      syncUI();
+    } else if (!lastDone()){
+      generateNext();
+      cur = frames.length - 1;
+      animStart = performance.now();
+      syncUI();
+    }
+  });
+  if (rcPlay) rcPlay.addEventListener('click', function(){
+    if (playing){ playing = false; syncUI(); return; }
+    if (cur >= frames.length - 1 && lastDone()) resetRace(false);
+    setPlaying(true);
+  });
+  if (rcReset) rcReset.addEventListener('click', function(){ resetRace(false); });
+  if (rcScrub) rcScrub.addEventListener('input', function(){
+    const idx = parseInt(rcScrub.value, 10);
+    playing = false;
+    if (isFinite(idx)){
+      cur = Math.max(0, Math.min(frames.length - 1, idx));
+      animStart = 0;
+      syncUI();
+    }
+  });
+
+  function draw(now){
+    if (!W || !H) return;
+    const dpr = getDpr();
+    const key = 'race|' + W + 'x' + H + '@' + dpr;
+    if (!cache || cache.key !== key) cache = buildMap(land, key, W, H, scale, ox, oy, dpr);
+    ctx.clearRect(0, 0, W, H);
+    paintMap(ctx, cache, W, H);
+    // minimum marker
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,.8)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.arc(sx(0), sy(0), 6, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,.92)';
+    ctx.beginPath(); ctx.arc(sx(0), sy(0), 2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+
+    if (!frames.length) return;
+    const animating = animStart > 0 && now - animStart < ANIM_MS;
+    const tt = animating ? Math.max(0, (now - animStart) / ANIM_MS) : 1;
+    const e = 1 - Math.pow(1 - tt, 3);
+    for (let i = 0; i < KEYS.length; i++){
+      if (cur <= 0) break;
+      const rKey = KEYS[i];
+      const col = FLAVOR_COLORS[rKey];
+      const trail = new Path2D();
+      trail.moveTo(sx(start.x), sy(start.y));
+      for (let j = 1; j < cur; j++){
+        const p = frames[j].r[i];
+        trail.lineTo(sx(p.x), sy(p.y));
+      }
+      const prev = frames[cur - 1].r[i], dest = frames[cur].r[i];
+      const dx = prev.x + (dest.x - prev.x) * e;
+      const dy = prev.y + (dest.y - prev.y) * e;
+      trail.lineTo(sx(dx), sy(dy));
+      ctx.save();
+      ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(7,11,22,.4)'; ctx.lineWidth = 5; ctx.stroke(trail);
+      if (rKey === 'batch') ctx.setLineDash([7, 5]);
+      ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.globalAlpha = 0.95;
+      ctx.shadowColor = col; ctx.shadowBlur = 6;
+      ctx.stroke(trail);
+      ctx.restore();
+    }
+    for (let i = 0; i < KEYS.length; i++){
+      const rKey = KEYS[i];
+      const col = FLAVOR_COLORS[rKey];
+      let dx, dy;
+      if (cur <= 0){ dx = start.x; dy = start.y; }
+      else {
+        const prev = frames[cur - 1].r[i], dest = frames[cur].r[i];
+        dx = prev.x + (dest.x - prev.x) * e;
+        dy = prev.y + (dest.y - prev.y) * e;
+      }
+      const cx = sx(dx), cy = sy(dy);
+      ctx.save();
+      ctx.shadowColor = col; ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.beginPath(); ctx.arc(cx, cy, 2.5, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function loop(now){
+    if (!visible){ requestAnimationFrame(loop); return; }
+    if (playing && now >= tickAt){
+      advanceAuto(now);
+      tickAt = now + TICK;
+    }
+    let animating = false;
+    if (animStart > 0){
+      if (now - animStart < ANIM_MS) animating = true;
+      else { animStart = 0; dirty = true; }
+    }
+    if (animating || dirty){
+      draw(now);
+      dirty = false;
+    }
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('resize', resize);
+  window.addEventListener('themechange', function(){ cache = null; dirty = true; });
+  resize();
+  resetRace(!REDUCED);
+  requestAnimationFrame(loop);
+}
+
+/* ================= learning-rate tuning mini-rolls ================= */
+class MiniRoll {
+  constructor(canvas, cfg){
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.cfg = cfg;
+    this.pal = readPalette();
+    this.xs = [cfg.start];
+    this.idx = 0;
+    this.doneIdx = -1;
+    this.divergedIdx = -1;
+    this.stepAt = 0;
+    this.nextAt = performance.now() + 400;
+    this.playing = !REDUCED;
+    this.W = 0; this.H = 0;
+    this.visible = true;
+    this._dirty = true;
+    this.loop = this.loop.bind(this);
+    this.resize = this.resize.bind(this);
+    window.addEventListener('resize', this.resize);
+    window.addEventListener('themechange', function(){ this.pal = readPalette(); this._dirty = true; }.bind(this));
+    watchVisible(canvas, function(v){
+      this.visible = v;
+      if (v){
+        this._dirty = true;
+        if (this.playing) this.nextAt = performance.now() + 300;
+      }
+    }.bind(this));
+    this._bind();
+    this.resize();
+    this._sync();
+  }
+  _bind(){
+    const id = this.canvas.id, self = this;
+    function q(act){ return document.querySelector('[data-roll="' + id + '"][data-act="' + act + '"]'); }
+    this.ui = {
+      prev: q('prev'), play: q('play'), next: q('next'), reset: q('reset'),
+      scrub: q('scrub'), pos: q('pos'), max: q('max')
+    };
+    if (this.ui.prev) this.ui.prev.addEventListener('click', function(){ self.prevManual(); });
+    if (this.ui.play) this.ui.play.addEventListener('click', function(){ self.playToggle(); });
+    if (this.ui.next) this.ui.next.addEventListener('click', function(){ self.nextManual(); });
+    if (this.ui.reset) this.ui.reset.addEventListener('click', function(){ self.reset(performance.now()); });
+    if (this.ui.scrub) this.ui.scrub.addEventListener('input', function(){
+      const idx = parseInt(self.ui.scrub.value, 10);
+      self.playing = false;
+      if (isFinite(idx)) self.idx = Math.max(0, Math.min(self.xs.length - 1, idx));
+      self.stepAt = 0;
+      self.nextAt = performance.now() + 380;
+      self._sync();
+    });
+  }
+  _sync(){
+    const u = this.ui || {};
+    const max = this.xs.length - 1;
+    const atEnd = this.idx === max;
+    const doneHere = this.doneIdx >= 0 && this.idx >= this.doneIdx;
+    if (u.pos) u.pos.textContent = this.idx;
+    if (u.max) u.max.textContent = max;
+    if (u.scrub){
+      u.scrub.max = String(max);
+      u.scrub.value = String(this.idx);
+      u.scrub.disabled = max === 0;
+      fillRange(u.scrub);
+    }
+    if (u.prev) u.prev.disabled = this.idx <= 0;
+    if (u.next) u.next.disabled = atEnd && doneHere;
+    if (u.play){
+      u.play.title = this.playing ? 'Pause' : 'Play';
+      u.play.setAttribute('aria-label', this.playing ? 'Pause' : 'Play');
+      u.play.innerHTML = this.playing
+        ? '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg>'
+        : '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+    }
+    this._dirty = true;
+  }
+  reset(now){
+    this.xs = [this.cfg.start];
+    this.idx = 0;
+    this.doneIdx = -1;
+    this.divergedIdx = -1;
+    this.stepAt = 0;
+    this.playing = false;
+    this.nextAt = (now || performance.now()) + 380;
+    this._sync();
+  }
+  _computeNext(now){
+    const c = this.cfg, cur = this.xs[this.xs.length - 1];
+    const nx = cur - c.eta * (2 * cur);
+    this.xs.push(nx);
+    this.idx = this.xs.length - 1;
+    this.stepAt = now;
+    if (c.kind === 'good' && Math.abs(nx) < 0.008){
+      this.doneIdx = this.idx;
+    } else if (c.kind === 'slow' && this.xs.length > c.maxSteps){
+      this.doneIdx = this.idx;
+    } else if (c.kind === 'bad' && (Math.abs(nx) > 3.0 || this.xs.length > 14)){
+      this.doneIdx = this.idx;
+      this.divergedIdx = this.idx;
+    }
+  }
+  prevManual(){
+    this.playing = false;
+    if (this.idx > 0){
+      this.idx--;
+      this.stepAt = 0;
+      this.nextAt = performance.now() + 380;
+    }
+    this._sync();
+  }
+  nextManual(){
+    this.playing = false;
+    const now = performance.now();
+    if (this.idx < this.xs.length - 1){
+      this.idx++;
+      this.stepAt = now;
+    } else if (!(this.doneIdx >= 0 && this.idx >= this.doneIdx)){
+      this._computeNext(now);
+    }
+    this.nextAt = now + 380;
+    this._sync();
+  }
+  playToggle(){
+    const now = performance.now();
+    if (this.playing){
+      this.playing = false;
+      this._sync();
+      return;
+    }
+    if (this.doneIdx >= 0 && this.idx === this.xs.length - 1){
+      this.xs = [this.cfg.start];
+      this.idx = 0;
+      this.doneIdx = -1;
+      this.divergedIdx = -1;
+      this.stepAt = 0;
+    }
+    this.playing = true;
+    this.nextAt = now + 60;
+    this._sync();
+  }
+  resize(){
+    const r = this.canvas.getBoundingClientRect();
+    if (r.width < 10 || r.height < 10) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    this.W = r.width; this.H = r.height;
+    this.canvas.width = Math.round(r.width * dpr);
+    this.canvas.height = Math.round(r.height * dpr);
+    this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this._dirty = true;
+  }
+  loop(now){
+    if (!this.visible){ requestAnimationFrame(this.loop); return; }
+    if (this.playing && now >= this.nextAt){
+      if (this.idx < this.xs.length - 1){
+        this.idx++;
+        this.stepAt = now;
+        this.nextAt = now + this.cfg.tick;
+        if (this.doneIdx >= 0 && this.idx >= this.doneIdx) this.playing = false;
+        this._sync();
+      } else if (!(this.doneIdx >= 0 && this.idx >= this.doneIdx)){
+        this._computeNext(now);
+        this.nextAt = now + this.cfg.tick;
+        if (this.doneIdx >= 0 && this.idx >= this.doneIdx) this.playing = false;
+        this._sync();
+      } else {
+        this.playing = false;
+        this._sync();
+      }
+    }
+    const dur = Math.min(320, Math.max(90, this.cfg.tick * 0.72));
+    let animating = false;
+    if (this.stepAt > 0){
+      if (now - this.stepAt < dur) animating = true;
+      else { this.stepAt = 0; this._dirty = true; }
+    }
+    if (this._dirty || animating){
+      this.draw(now);
+      this._dirty = false;
+    }
+    requestAnimationFrame(this.loop);
+  }
+  draw(now){
+    const ctx = this.ctx, W = this.W, H = this.H, pal = this.pal;
+    if (!W || !H) return;
+    ctx.clearRect(0, 0, W, H);
+    const padB = 26, padT = 8;
+    const ox = W / 2, oy = H - padB;
+    const sxU = W / 7.8;
+    const syU = (H - padB - padT) / 9.2;
+    const X = function(x){ return ox + x * sxU; };
+    const Y = function(y){ return oy - y * syU; };
+
+    // grid
+    ctx.save();
+    ctx.lineWidth = 1;
+    for (let gx = -3; gx <= 3; gx++){
+      const px = Math.round(X(gx)) + 0.5;
+      ctx.strokeStyle = gx === 0 ? pal.axis : pal.grid;
+      ctx.beginPath(); ctx.moveTo(px, padT); ctx.lineTo(px, oy); ctx.stroke();
+    }
+    const gyList = [2, 4, 6, 8];
+    for (let i = 0; i < gyList.length; i++){
+      const py = Math.round(Y(gyList[i])) + 0.5;
+      ctx.strokeStyle = pal.grid;
+      ctx.beginPath(); ctx.moveTo(0, py); ctx.lineTo(W, py); ctx.stroke();
+    }
+    ctx.strokeStyle = pal.axis; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(0, Math.round(oy) + 0.5); ctx.lineTo(W, Math.round(oy) + 0.5); ctx.stroke();
+    ctx.restore();
+
+    // parabola f(x) = x^2
+    const curvePath = new Path2D();
+    for (let i = 0; i <= 140; i++){
+      const x = -2.98 + 5.96 * i / 140;
+      const px = X(x), py = Y(x * x);
+      if (i === 0) curvePath.moveTo(px, py); else curvePath.lineTo(px, py);
+    }
+    const fillPath = new Path2D(curvePath);
+    fillPath.lineTo(X(2.98), oy);
+    fillPath.lineTo(X(-2.98), oy);
+    fillPath.closePath();
+    const grad = ctx.createLinearGradient(0, Y(9), 0, oy);
+    grad.addColorStop(0, 'rgba(16,185,129,.16)');
+    grad.addColorStop(1, 'rgba(16,185,129,0)');
+    ctx.save();
+    ctx.fillStyle = grad;
+    ctx.fill(fillPath);
+    ctx.strokeStyle = pal.brand; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+    ctx.shadowColor = pal.brand; ctx.shadowBlur = 8;
+    ctx.stroke(curvePath);
+    ctx.restore();
+
+    const xs = this.xs;
+    const n = this.idx + 1;
+    const cur = xs[this.idx];
+    const prev = this.idx > 0 ? xs[this.idx - 1] : cur;
+    const doneHere = this.doneIdx >= 0 && this.idx >= this.doneIdx;
+    const divHere = this.divergedIdx >= 0 && this.idx >= this.divergedIdx;
+    const dur = Math.min(320, Math.max(90, this.cfg.tick * 0.72));
+    let t = 1;
+    if (this.idx > 0 && this.stepAt > 0){
+      t = Math.min(1, Math.max(0, (now - this.stepAt) / dur));
+    }
+    const e = 1 - Math.pow(1 - t, 3);
+    const dx = prev + (cur - prev) * e;
+
+    // chords between iterates
+    if (n > 1){
+      ctx.save();
+      ctx.strokeStyle = divHere ? pal.neg : pal.accent;
+      ctx.globalAlpha = 0.5; ctx.lineWidth = 1.4; ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      for (let i = 1; i < n; i++){
+        const a = xs[i - 1], b = xs[i];
+        ctx.moveTo(X(a), Y(a * a));
+        ctx.lineTo(X(b), Y(b * b));
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+    // visited iterates
+    ctx.save();
+    for (let i = 0; i < n - 1; i++){
+      const x = xs[i], py = Y(x * x);
+      if (py < -8 || py > H + 8) continue;
+      ctx.globalAlpha = 0.55;
+      ctx.beginPath(); ctx.arc(X(x), py, 2.3, 0, Math.PI * 2);
+      ctx.fillStyle = divHere ? pal.neg : pal.accent; ctx.fill();
+    }
+    ctx.restore();
+
+    // current ball
+    const gx = X(dx), gy = Y(dx * dx);
+    if (gy > -24 && gy < H + 24 && gx > -24 && gx < W + 24){
+      const col = divHere ? pal.neg : (this.cfg.kind === 'good' ? pal.brand : pal.accent);
+      ctx.save();
+      ctx.strokeStyle = col; ctx.globalAlpha = 0.35; ctx.lineWidth = 1.4;
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx, oy); ctx.stroke();
+      ctx.restore();
+      ctx.save();
+      ctx.shadowColor = col; ctx.shadowBlur = 14;
+      ctx.beginPath(); ctx.arc(gx, gy, 6.5, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.beginPath(); ctx.arc(gx, gy, 2.6, 0, Math.PI * 2); ctx.fillStyle = '#ffffff'; ctx.fill();
+      ctx.restore();
+    }
+
+    function hud(text, alignRight, y, color){
+      ctx.save();
+      ctx.font = '700 11px Inter, system-ui, sans-serif';
+      const tw = ctx.measureText(text).width;
+      const w = tw + 14, h = 20;
+      const x = alignRight ? W - w - 10 : 10;
+      ctx.fillStyle = pal.chip; ctx.strokeStyle = pal.chipBorder; ctx.lineWidth = 1;
+      roundRect(ctx, x, y, w, h, 7); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = color; ctx.textBaseline = 'middle';
+      ctx.fillText(text, x + 7, y + h / 2 + 0.5);
+      ctx.restore();
+    }
+    hud('x = ' + fnum(dx, 3), false, 9, pal.text);
+    hud('step ' + this.idx, true, 9, pal.muted);
+
+    // axis caption
+    ctx.save();
+    ctx.font = '600 10.5px Inter, system-ui, sans-serif';
+    ctx.fillStyle = pal.muted; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('f(x) = x²   ·   ∇f = 2x   ·   x ← x − η·2x', W / 2, oy + 15);
+    ctx.restore();
+
+    if (divHere){
+      const txt = 'Diverged — loss blows up';
+      ctx.save();
+      ctx.font = '700 11.5px Inter, system-ui, sans-serif';
+      const tw = ctx.measureText(txt).width;
+      const w = tw + 18, h = 24;
+      const x = (W - w) / 2, y = H / 2 - 8;
+      ctx.fillStyle = pal.dark ? 'rgba(60,10,20,.92)' : 'rgba(255,241,242,.96)';
+      ctx.strokeStyle = pal.neg; ctx.lineWidth = 1;
+      roundRect(ctx, x, y, w, h, 8); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = pal.neg; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(txt, W / 2, y + h / 2 + 0.5);
+      ctx.restore();
+    }
+  }
+}
+
+function initTuning(){
+  const configs = [
+    { id: 'rollSmall', eta: 0.01, start: 1.6, kind: 'slow', tick: 70, maxSteps: 72, hold: 1200 },
+    { id: 'rollGood', eta: 0.25, start: 1.6, kind: 'good', tick: 430, maxSteps: 20, hold: 1500 },
+    { id: 'rollBig', eta: 1.05, start: 1.6, kind: 'bad', tick: 400, maxSteps: 14, hold: 1400 }
+  ];
+  configs.forEach(function(cfg){
+    const canvas = document.getElementById(cfg.id);
+    if (!canvas) return;
+    const roll = new MiniRoll(canvas, cfg);
+    requestAnimationFrame(roll.loop);
+  });
+}
+
+
+/* ================= init ================= */
+function initReveal(){
+  const els = document.querySelectorAll('.reveal');
+  if (!('IntersectionObserver' in window)){
+    els.forEach(function(el){ el.classList.add('in'); });
+    return;
+  }
+  const io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      if (en.isIntersecting){
+        en.target.classList.add('in');
+        io.unobserve(en.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -36px 0px' });
+  els.forEach(function(el){ io.observe(el); });
+}
+
+function initMath(){
+  if (window.renderMathInElement){
+    try {
+      renderMathInElement(document.querySelector('main'), {
+        delimiters: [
+          { left: '$$', right: '$$', display: true },
+          { left: '\\[', right: '\\]', display: true },
+          { left: '\\(', right: '\\)', display: false }
+        ],
+        throwOnError: false
+      });
+    } catch(err){ /* KaTeX unavailable — leave raw text */ }
+  }
+}
+
+let mathDone = false;
+function tryMath(){
+  if (mathDone || !window.renderMathInElement || !window.katex) return;
+  mathDone = true;
+  initMath();
+}
+/* ================= theory visuals ================= */
+function initTheoryViz(){
+  const canvases = document.querySelectorAll('[data-theory-canvas]');
+  if (!canvases.length) return;
+
+  function chip(ctx, W, H, text, x, y, color, pal, align){
+    ctx.save();
+    ctx.font = '700 11px Inter, system-ui, sans-serif';
+    ctx.textBaseline = 'middle';
+    const tw = ctx.measureText(text).width;
+    const w = tw + 14, h = 21;
+    let bx = align === 'center' ? x - w / 2 : align === 'right' ? x - w : x;
+    bx = Math.max(4, Math.min(W - w - 4, bx));
+    const by = Math.max(4, Math.min(H - h - 4, y));
+    ctx.fillStyle = pal.chip;
+    ctx.strokeStyle = pal.chipBorder;
+    ctx.lineWidth = 1;
+    roundRect(ctx, bx, by, w, h, 7);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = color;
+    ctx.fillText(text, bx + 7, by + h / 2 + 0.5);
+    ctx.restore();
+  }
+
+  function mapper(W, H, xmin, xmax, ymin, ymax, pad){
+    const availW = W - pad.l - pad.r, availH = H - pad.t - pad.b;
+    const s = Math.min(availW / (xmax - xmin), availH / (ymax - ymin));
+    const ox = pad.l + (availW - (xmax - xmin) * s) / 2;
+    const oy = pad.t + (availH - (ymax - ymin) * s) / 2;
+    return {
+      x: function(v){ return ox + (v - xmin) * s; },
+      y: function(v){ return oy + (ymax - v) * s; },
+      s: s, ox: ox, oy: oy,
+      l: ox, r: ox + (xmax - xmin) * s, t: oy, b: oy + (ymax - ymin) * s
+    };
+  }
+
+  function panelMapper(half, H, off, xmin, xmax, ymin, ymax, pad){
+    const m = mapper(half, H, xmin, xmax, ymin, ymax, pad);
+    const fx = m.x;
+    m.x = function(v){ return off + fx(v); };
+    m.ox += off;
+    return m;
+  }
+
+  function drawGrad(ctx, W, H, pal){
+    const M = mapper(W, H, -2.15, 2.15, -1.55, 1.55, { l: 18, r: 18, t: 20, b: 20 });
+    const a = 0.7, b = 1.5;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(10, 10, W - 20, H - 20); ctx.clip();
+    [0.12, 0.32, 0.65, 1.15, 1.85, 2.8, 4.0].forEach(function(L){
+      const rx = Math.sqrt(2 * L / a), ry = Math.sqrt(2 * L / b);
+      ctx.strokeStyle = pal.brand; ctx.globalAlpha = .3; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.ellipse(M.x(0), M.y(0), rx * M.s, ry * M.s, 0, 0, Math.PI * 2); ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = pal.axis; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(M.x(-2.15), M.y(0)); ctx.lineTo(M.x(2.15), M.y(0)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(M.x(0), M.y(-1.55)); ctx.lineTo(M.x(0), M.y(1.55)); ctx.stroke();
+    for (let i = 0; i < 8; i++){
+      const th = (i / 8) * Math.PI * 2 + 0.3;
+      const p = { x: 1.05 * Math.cos(th), y: 0.72 * Math.sin(th) };
+      const g = { x: a * p.x, y: b * p.y };
+      const gl = Math.hypot(g.x, g.y);
+      const q = { x: p.x + g.x / gl * 0.5, y: p.y + g.y / gl * 0.5 };
+      arrow(ctx, M.x(p.x), M.y(p.y), M.x(q.x), M.y(q.y), pal.neg, 1.7, 7);
+    }
+    const hp = { x: 0.98, y: -0.62 };
+    const hg = { x: a * hp.x, y: b * hp.y };
+    const hgl = Math.hypot(hg.x, hg.y);
+    const up = { x: hp.x + hg.x / hgl * 0.85, y: hp.y + hg.y / hgl * 0.85 };
+    const dn = { x: hp.x - hg.x / hgl * 0.62, y: hp.y - hg.y / hgl * 0.62 };
+    arrow(ctx, M.x(hp.x), M.y(hp.y), M.x(up.x), M.y(up.y), pal.neg, 2.6, 10);
+    arrow(ctx, M.x(hp.x), M.y(hp.y), M.x(dn.x), M.y(dn.y), pal.accent, 2.6, 10);
+    ctx.save();
+    ctx.fillStyle = pal.text; ctx.strokeStyle = pal.chip; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(M.x(hp.x), M.y(hp.y), 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    ctx.save();
+    ctx.fillStyle = pal.brand; ctx.shadowColor = pal.brand; ctx.shadowBlur = 10;
+    ctx.beginPath(); ctx.arc(M.x(0), M.y(0), 4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.font = '700 11px Inter, system-ui, sans-serif';
+    ctx.fillStyle = pal.neg;
+    ctx.fillText('∇L', M.x(up.x) + 4, M.y(up.y) - 6);
+    ctx.fillStyle = pal.accent;
+    ctx.textAlign = 'right';
+    ctx.fillText('−η∇L', M.x(dn.x) - 7, M.y(dn.y) + 13);
+    ctx.textAlign = 'left';
+    ctx.fillStyle = pal.muted; ctx.font = '600 10px Inter, system-ui, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.fillText('∇L = 0', M.x(0) - 9, M.y(0) - 11);
+    ctx.restore();
+    ctx.restore();
+    chip(ctx, W, H, '∇L ⊥ level curves', 12, 12, pal.brand, pal, 'left');
+  }
+
+  function drawConvex(ctx, W, H, pal){
+    const half = W / 2;
+    ctx.save(); ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(Math.round(half) + .5, 14); ctx.lineTo(Math.round(half) + .5, H - 14); ctx.stroke();
+    ctx.restore();
+
+    const ML = panelMapper(half, H, 0, -1.15, 1.15, -0.05, 1.55, { l: 24, r: 18, t: 50, b: 26 });
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, 0, half, H); ctx.clip();
+    ctx.strokeStyle = pal.axis; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(ML.x(-1.15), ML.y(0)); ctx.lineTo(ML.x(1.15), ML.y(0)); ctx.stroke();
+    ctx.strokeStyle = pal.brand; ctx.lineWidth = 2.4; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    for (let i = 0; i <= 60; i++){
+      const x = -1.1 + 2.2 * i / 60, y = x * x;
+      if (i === 0) ctx.moveTo(ML.x(x), ML.y(y)); else ctx.lineTo(ML.x(x), ML.y(y));
+    }
+    ctx.stroke();
+    const A = { x: -0.85, y: 0.7225 }, B = { x: 0.85, y: 0.7225 };
+    ctx.save();
+    ctx.strokeStyle = pal.accent; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(ML.x(A.x), ML.y(A.y)); ctx.lineTo(ML.x(B.x), ML.y(B.y)); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = pal.accent;
+    ctx.beginPath(); ctx.arc(ML.x(A.x), ML.y(A.y), 3.4, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(ML.x(B.x), ML.y(B.y), 3.4, 0, Math.PI * 2); ctx.fill();
+    ctx.save();
+    ctx.fillStyle = pal.brand; ctx.shadowColor = pal.brand; ctx.shadowBlur = 8;
+    ctx.beginPath(); ctx.arc(ML.x(0), ML.y(0), 4.4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.font = '800 12px Inter, system-ui, sans-serif';
+    ctx.fillStyle = pal.text;
+    ctx.fillText('Convex', 16, 26);
+    ctx.font = '600 10.5px Inter, system-ui, sans-serif';
+    ctx.fillStyle = pal.muted; ctx.globalAlpha = .85;
+    ctx.fillText(W < 400 ? 'one valley' : 'one valley · any local min is global', 16, 42);
+    ctx.restore();
+    ctx.restore();
+
+    const MR = panelMapper(half, H, half, -1.5, 1.55, 0.35, 2.2, { l: 24, r: 20, t: 50, b: 26 });
+    function f(x){ return 0.3 * Math.pow(x, 4) - 0.55 * x * x - 0.25 * x + 1.15; }
+    ctx.save();
+    ctx.beginPath(); ctx.rect(half, 0, half, H); ctx.clip();
+    ctx.strokeStyle = pal.brand; ctx.lineWidth = 2.4; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    for (let i = 0; i <= 90; i++){
+      const x = -1.5 + 3.05 * i / 90, y = f(x);
+      if (i === 0) ctx.moveTo(MR.x(x), MR.y(y)); else ctx.lineTo(MR.x(x), MR.y(y));
+    }
+    ctx.stroke();
+    const xL = -0.82, xG = 1.056;
+    ctx.fillStyle = pal.accent;
+    ctx.beginPath(); ctx.arc(MR.x(xL), MR.y(f(xL)), 4.4, 0, Math.PI * 2); ctx.fill();
+    ctx.save();
+    ctx.fillStyle = pal.pos; ctx.shadowColor = pal.pos; ctx.shadowBlur = 8;
+    ctx.beginPath(); ctx.arc(MR.x(xG), MR.y(f(xG)), 4.4, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    ctx.save();
+    ctx.font = '700 10px Inter, system-ui, sans-serif';
+    ctx.fillStyle = pal.accent;
+    ctx.fillText('local min', MR.x(xL) - 24, MR.y(f(xL)) - 10);
+    ctx.fillStyle = pal.pos;
+    ctx.fillText('global min', Math.min(MR.x(xG) - 16, W - 62), MR.y(f(xG)) - 11);
+    ctx.font = '800 12px Inter, system-ui, sans-serif';
+    ctx.fillStyle = pal.text;
+    ctx.fillText('Non-convex', half + 16, 26);
+    ctx.font = '600 10.5px Inter, system-ui, sans-serif';
+    ctx.fillStyle = pal.muted; ctx.globalAlpha = .85;
+    ctx.fillText('local minima · saddles', half + 16, 42);
+    ctx.restore();
+    ctx.restore();
+  }
+
+  function drawStep(ctx, W, H, pal){
+    const M = mapper(W, H, -2.35, 2.35, -0.25, 5.3, { l: 28, r: 22, t: 26, b: 28 });
+    ctx.save();
+    ctx.beginPath(); ctx.rect(10, 10, W - 20, H - 20); ctx.clip();
+    ctx.strokeStyle = pal.axis; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(M.x(-2.35), M.y(0)); ctx.lineTo(M.x(2.35), M.y(0)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(M.x(0), M.y(-0.25)); ctx.lineTo(M.x(0), M.y(5.3)); ctx.stroke();
+    ctx.save();
+    ctx.font = '600 10px Inter, system-ui, sans-serif';
+    ctx.fillStyle = pal.muted; ctx.globalAlpha = .75; ctx.textAlign = 'center';
+    [-2, -1, 1, 2].forEach(function(t){
+      ctx.strokeStyle = pal.axis;
+      ctx.beginPath(); ctx.moveTo(M.x(t), M.y(0)); ctx.lineTo(M.x(t), M.y(0) + 4); ctx.stroke();
+      ctx.fillText(String(t), M.x(t), M.y(0) + 15);
+    });
+    ctx.textAlign = 'left';
+    ctx.fillText('x', M.x(2.25), M.y(0) + 15);
+    ctx.fillText('f(x)', M.x(0) + 7, M.y(5.18));
+    ctx.restore();
+    ctx.save();
+    ctx.strokeStyle = pal.text; ctx.globalAlpha = .32; ctx.lineWidth = 2.2; ctx.lineJoin = 'round';
+    ctx.beginPath();
+    for (let i = 0; i <= 80; i++){
+      const x = -2.3 + 4.6 * i / 80, y = x * x;
+      if (i === 0) ctx.moveTo(M.x(x), M.y(y)); else ctx.lineTo(M.x(x), M.y(y));
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    const good = [1.6, 0.8, 0.4, 0.2, 0.1];
+    for (let i = 0; i < good.length - 1; i++){
+      const x1 = good[i], x2 = good[i + 1];
+      arrow(ctx, M.x(x1), M.y(x1 * x1), M.x(x2), M.y(x2 * x2), pal.brand, 1.5, 7);
+    }
+    good.forEach(function(x, i){
+      ctx.save(); ctx.fillStyle = pal.brand; ctx.shadowColor = pal.brand; ctx.shadowBlur = i === 0 ? 10 : 5;
+      ctx.beginPath(); ctx.arc(M.x(x), M.y(x * x), i === 0 ? 5.4 : 4.1, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    });
+
+    const bad = [1.6];
+    for (let i = 0; i < 3; i++) bad.push(bad[bad.length - 1] * (1 - 2 * 1.05));
+    for (let i = 0; i < bad.length - 1; i++){
+      const x1 = bad[i], x2 = bad[i + 1];
+      arrow(ctx, M.x(x1), M.y(x1 * x1), M.x(x2), M.y(x2 * x2), pal.neg, 1.6, 7);
+    }
+    bad.forEach(function(x, i){
+      ctx.save(); ctx.fillStyle = pal.neg; ctx.shadowColor = pal.neg; ctx.shadowBlur = i === 0 ? 10 : 5;
+      ctx.beginPath(); ctx.arc(M.x(x), M.y(x * x), i === 0 ? 5.4 : 4.1, 0, Math.PI * 2); ctx.fill(); ctx.restore();
+    });
+    ctx.restore();
+    chip(ctx, W, H, 'f(x) = x², start x₀ = 1.6', 12, 12, pal.muted, pal, 'left');
+  }
+
+  function drawFlavors(ctx, W, H, pal){
+    const M = mapper(W, H, -1.32, 1.32, -0.95, 0.95, { l: 18, r: 18, t: 18, b: 18 });
+    const a1 = 1.0, a2 = 5.0;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(10, 10, W - 20, H - 20); ctx.clip();
+    [0.08, 0.22, 0.48, 0.9, 1.5].forEach(function(L){
+      const rx = Math.sqrt(2 * L / a1), ry = Math.sqrt(2 * L / a2);
+      ctx.strokeStyle = pal.brand; ctx.globalAlpha = .26; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.ellipse(M.x(0), M.y(0), rx * M.s, ry * M.s, 0, 0, Math.PI * 2); ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = pal.axis; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(M.x(-1.32), M.y(0)); ctx.lineTo(M.x(1.32), M.y(0)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(M.x(0), M.y(-0.95)); ctx.lineTo(M.x(0), M.y(0.95)); ctx.stroke();
+
+    const start = { x: -0.98, y: 0.56 };
+    const specs = [
+      { color: '#06b6d4', eta: 0.11, B: 0, sigma: 0, seed: 11 },
+      { color: '#f59e0b', eta: 0.085, B: 8, sigma: 0.65, seed: 29 },
+      { color: '#f43f5e', eta: 0.055, B: 1, sigma: 0.9, seed: 47 }
+    ];
+    specs.slice().reverse().forEach(function(sp){
+      let x = start.x, y = start.y;
+      const pts = [[x, y]];
+      const gauss = makeGauss(makeRng(sp.seed));
+      for (let t = 0; t < 42; t++){
+        let gx = a1 * x, gy = a2 * y;
+        if (sp.B > 0){
+          let sx = 0, sy = 0;
+          for (let k = 0; k < sp.B; k++){
+            sx += a1 * x + sp.sigma * gauss();
+            sy += a2 * y + sp.sigma * gauss();
+          }
+          gx = sx / sp.B; gy = sy / sp.B;
+        }
+        x -= sp.eta * gx; y -= sp.eta * gy;
+        pts.push([x, y]);
+      }
+      ctx.save();
+      ctx.strokeStyle = sp.color; ctx.lineWidth = 1.8; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.beginPath();
+      pts.forEach(function(q, i){ i ? ctx.lineTo(M.x(q[0]), M.y(q[1])) : ctx.moveTo(M.x(q[0]), M.y(q[1])); });
+      ctx.stroke();
+      ctx.fillStyle = sp.color;
+      ctx.beginPath(); ctx.arc(M.x(pts[0][0]), M.y(pts[0][1]), 3.6, 0, Math.PI * 2); ctx.fill();
+      const e = pts[pts.length - 1];
+      ctx.beginPath(); ctx.arc(M.x(e[0]), M.y(e[1]), 2.6, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    });
+    ctx.restore();
+  }
+
+  function drawMomentum(ctx, W, H, pal){
+    const pad = { l: 18, r: 18, t: 18, b: 18 };
+    const xmin = -1.35, xmax = 1.35, ymin = -1.05, ymax = 1.05;
+    const sx = (W - pad.l - pad.r) / (xmax - xmin);
+    const sy = (H - pad.t - pad.b) / (ymax - ymin);
+    const X = function(v){ return pad.l + (v - xmin) * sx; };
+    const Y = function(v){ return pad.t + (ymax - v) * sy; };
+    const ax = 0.05, ay = 2.5;
+    ctx.save();
+    ctx.beginPath(); ctx.rect(10, 10, W - 20, H - 20); ctx.clip();
+    [0.06, 0.14, 0.28, 0.5, 0.82, 1.25].forEach(function(L){
+      const rx = Math.sqrt(2 * L / ax) * sx, ry = Math.sqrt(2 * L / ay) * sy;
+      ctx.strokeStyle = pal.brand; ctx.globalAlpha = L > 0.6 ? .16 : .26; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.ellipse(X(0), Y(0), rx, ry, 0, 0, Math.PI * 2); ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = pal.axis; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(X(xmin), Y(0)); ctx.lineTo(X(xmax), Y(0)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X(0), Y(ymin)); ctx.lineTo(X(0), Y(ymax)); ctx.stroke();
+    function run(eta, beta){
+      let x = -1.0, y = 0.35, vx = 0, vy = 0;
+      const pts = [[x, y]];
+      for (let t = 0; t < 42; t++){
+        vx = beta * vx + ax * x;
+        vy = beta * vy + ay * y;
+        x -= eta * vx; y -= eta * vy;
+        pts.push([x, y]);
+      }
+      return pts;
+    }
+    const plain = run(0.72, 0);
+    const mom = run(0.18, 0.9);
+    function path(pts, color, lw){
+      ctx.save();
+      ctx.strokeStyle = color; ctx.lineWidth = lw; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.beginPath();
+      pts.forEach(function(q, i){ i ? ctx.lineTo(X(q[0]), Y(q[1])) : ctx.moveTo(X(q[0]), Y(q[1])); });
+      ctx.stroke();
+      ctx.restore();
+    }
+    path(plain, pal.neg, 1.7);
+    path(mom, pal.brand, 2.2);
+    ctx.save();
+    ctx.fillStyle = pal.text; ctx.strokeStyle = pal.chip; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(X(-1.0), Y(0.35), 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+    const pe = plain[plain.length - 1], me = mom[mom.length - 1];
+    ctx.fillStyle = pal.neg;
+    ctx.beginPath(); ctx.arc(X(pe[0]), Y(pe[1]), 3.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = pal.brand;
+    ctx.beginPath(); ctx.arc(X(me[0]), Y(me[1]), 3.2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawAdam(ctx, W, H, pal){
+    const half = W / 2;
+    ctx.save(); ctx.strokeStyle = pal.grid; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(Math.round(half) + .5, 14); ctx.lineTo(Math.round(half) + .5, H - 14); ctx.stroke();
+    ctx.restore();
+    const labels = ['θ₁', 'θ₂', 'θ₃'];
+    const raw = [1.0, 0.38, 0.13];
+    const norm = [1.0, 0.93, 0.88];
+    const baseY = H - 34;
+    const maxH = Math.max(42, H - 98);
+    const rawTxt = ['1.00', '0.38', '0.13'];
+    const normTxt = ['1.00', '0.93', '0.88'];
+    function bars(off, vals, txt, color){
+      const padL = 28, padR = 26;
+      const step = (half - padL - padR) / 3;
+      const bw = Math.min(34, Math.max(16, step * 0.46));
+      vals.forEach(function(v, i){
+        const bh = maxH * v;
+        const cx = off + padL + step * i + step / 2;
+        ctx.save();
+        ctx.fillStyle = color; ctx.globalAlpha = .9;
+        roundRect(ctx, cx - bw / 2, baseY - bh, bw, bh, 6);
+        ctx.fill();
+        ctx.restore();
+        ctx.save();
+        ctx.font = '600 9.5px "JetBrains Mono", monospace';
+        ctx.fillStyle = pal.muted; ctx.textAlign = 'center';
+        ctx.fillText(txt[i], cx, baseY - bh - 6);
+        ctx.restore();
+      });
+      ctx.save();
+      ctx.strokeStyle = pal.axis; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(off + padL - 4, baseY + 0.5); ctx.lineTo(off + half - padR + 4, baseY + 0.5); ctx.stroke();
+      ctx.font = '700 11px Inter, system-ui, sans-serif';
+      ctx.fillStyle = pal.muted; ctx.textAlign = 'center';
+      vals.forEach(function(v, i){
+        const cx = off + padL + step * i + step / 2;
+        ctx.fillText(labels[i], cx, baseY + 18);
+      });
+      ctx.restore();
+    }
+    bars(0, raw, rawTxt, pal.neg);
+    bars(half, norm, normTxt, pal.brand);
+    ctx.save();
+    ctx.font = '800 12px Inter, system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillStyle = pal.neg;
+    ctx.fillText('raw gradient |g|', 16, 26);
+    ctx.fillStyle = pal.brand;
+    ctx.fillText('Adam update', half + 16, 26);
+    ctx.restore();
+  }
+
+  function mount(canvas, draw){
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    function render(){
+      const r = canvas.getBoundingClientRect();
+      if (r.width < 10 || r.height < 10) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const W = r.width, H = r.height;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const pal = readPalette();
+      ctx.clearRect(0, 0, W, H);
+      draw(ctx, W, H, pal);
+    }
+    window.addEventListener('resize', render);
+    window.addEventListener('themechange', render);
+    render();
+  }
+
+  const draws = {
+    'gd-grad': drawGrad,
+    'gd-convex': drawConvex,
+    'gd-step': drawStep,
+    'gd-flavors': drawFlavors,
+    'gd-momentum': drawMomentum,
+    'gd-adam': drawAdam
+  };
+  canvases.forEach(function(canvas){
+    const fn = draws[canvas.getAttribute('data-theory-canvas')];
+    if (fn) mount(canvas, fn);
+  });
+}
+
+function boot(){
+  initTheme();
+  initReveal();
+  tryMath();
+  initTheoryViz();
+  const heroCanvas = document.getElementById('heroCanvas');
+  if (heroCanvas){
+    const heroPrev = document.getElementById('heroPrev');
+    const heroNext = document.getElementById('heroNext');
+    const heroPlay = document.getElementById('heroPlay');
+    const heroPlayIcon = document.getElementById('heroPlayIcon');
+    function setHeroPlay(playing){
+      if (!heroPlayIcon) return;
+      heroPlayIcon.innerHTML = playing
+        ? '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>'
+        : '<path d="M8 5v14l11-7z"/>';
+      if (heroPlay){
+        heroPlay.title = playing ? 'Pause' : 'Play';
+        heroPlay.setAttribute('aria-label', playing ? 'Pause demo' : 'Play demo');
+      }
+    }
+    function syncHero(sim){
+      if (heroPrev) heroPrev.disabled = !sim.canPrev();
+      if (heroNext) heroNext.disabled = !sim.canNext();
+    }
+    const heroSim = new GDSim(heroCanvas, {
+      hero: true, land: 'bowl', flavor: 'vanilla', eta: 0.42, seed: 5, interactive: false,
+      onUpdate: syncHero,
+      onPlayState: setHeroPlay
+    });
+    setHeroPlay(heroSim.playing);
+    syncHero(heroSim);
+    if (heroPrev) heroPrev.addEventListener('click', function(){ heroSim.prevStep(); });
+    if (heroNext) heroNext.addEventListener('click', function(){ heroSim.nextStep(); });
+    if (heroPlay) heroPlay.addEventListener('click', function(){
+      heroSim.userMode = true;
+      if (heroSim.playing){ heroSim.setPlaying(false); return; }
+      if (heroSim.converged || heroSim.diverged) heroSim.resetRun();
+      heroSim._resetAt = 0;
+      heroSim._nextStep = performance.now() + 10;
+      heroSim.setPlaying(true);
+    });
+  }
+  initLab();
+  initRace();
+  initTuning();
+}
+
+// Run immediately: the lab should not wait for deferred CDN scripts (KaTeX).
+boot();
+if (!mathDone){
+  document.addEventListener('DOMContentLoaded', tryMath);
+  window.addEventListener('load', tryMath);
+}
+})();
+</script>
+</body>
+</html>
